@@ -1,9 +1,14 @@
 import { useNavigate } from "react-router-dom"
-
-
-
+import { getAllProducts } from "../../../../services/ProductsApi"
+import { useEffect, useState } from "react"
+import ProductcardList from "./productCardList"
 export default function AllProducts() {
     const navigate = useNavigate()
+    const [products, setProducts] = useState<any[]>([])
+    useEffect(()=> {
+        getAllProducts().then(setProducts).catch((error) => console.log(error))
+    }, [])
+
 
     return (
         <div className="mx-auto mb-24 flex w-full max-w-6xl flex-col px-4 sm:px-6">
@@ -52,6 +57,14 @@ export default function AllProducts() {
                     <option value="highest">Maior preço</option>
                 </select>
 
+            </div>
+            <div className="mt-14 grid grid-cols-4">
+                {products.map((product) => (
+                    <ProductcardList
+                        product_id={product.id}
+                             key={product.id}
+                        />
+                ))}
             </div>
         </div>
     )
