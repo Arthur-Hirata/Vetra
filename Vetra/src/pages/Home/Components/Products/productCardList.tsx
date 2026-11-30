@@ -1,6 +1,26 @@
 import Button from "../../../../Components/Button"
 import { useNavigate } from "react-router-dom"
-export default function ProductcardList(product:any){
+
+export interface ProductCardItem {
+    id: number
+    title: string
+    image_url: string
+    price: number
+    category: string | null
+    condition: string
+    seller: {
+        id: string | number
+        name: string
+        avatar_url: string
+        address: string
+    }
+}
+
+interface ProductcardListProps {
+    product: ProductCardItem
+}
+
+export default function ProductcardList({ product }: ProductcardListProps) {
     const navigate = useNavigate()
     return(
         <div className="flex flex-col bg-white h-90 w-65 rounded-xl p-2 shadow-card transition-transform duration-300 hover:scale-105">

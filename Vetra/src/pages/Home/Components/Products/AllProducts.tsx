@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom"
 import { getAllProducts } from "../../../../services/ProductsApi"
 import { useEffect, useState } from "react"
-import ProductcardList from "./productCardList"
+import ProductcardList, { type ProductCardItem } from "./productCardList"
 export default function AllProducts() {
     const navigate = useNavigate()
-    const [products, setProducts] = useState<any[]>([])
+    const [products, setProducts] = useState<ProductCardItem[]>([])
     useEffect(()=> {
-        getAllProducts().then(setProducts).catch((error) => console.log(error))
+        getAllProducts().then(setProducts).catch((error) => console.error(error))
     }, [])
 
 
@@ -61,9 +61,9 @@ export default function AllProducts() {
             <div className="mt-14 grid grid-cols-4">
                 {products.map((product) => (
                     <ProductcardList
-                        product_id={product.id}
-                             key={product.id}
-                        />
+                        product={product}
+                        key={product.id}
+                    />
                 ))}
             </div>
         </div>

@@ -4,7 +4,54 @@ from app.database import supabase
 import random
 router = APIRouter()
 
+CATEGORIES = {
+    1: "Eletrônicos",
+    2: "Vestuario",
+    3: "Esportes",
+    4: "Móveis",
+}
 
+
+@router.get("/AllProducts")
+def getAllProducts():
+    db_response = supabase.table("products").select("*").execute()
+    products = db_response.data
+    if not products:
+        return []
+
+    seller_ids = list({
+        product["seller_id"]
+        for product in products
+        if product.get("seller_id") is not None
+    })
+    sellers_by_id = {}
+
+    if seller_ids:
+        seller_result = (
+            supabase.table("users")
+            .select("id, name, avatar_url, address")
+            .in_("id", seller_ids)
+            .execute()
+        )
+        sellers_by_id = {
+            seller["id"]: seller
+            for seller in seller_result.data
+        }
+
+    if any(product.get("seller_id") not in sellers_by_id for product in products):
+        return JSONResponse(
+            status_code=404,
+            content={"message": "Vendedor de um ou mais produtos não encontrado"},
+        )
+
+    return [
+        {
+            **product,
+            "category": CATEGORIES.get(product.get("category_id")),
+            "seller": sellers_by_id[product["seller_id"]],
+        }
+        for product in products
+    ]
 
 
 @router.get("/{id}")
@@ -39,13 +86,6 @@ async def getProduct(id):
 
     seller = seller_result.data[0]
 
-    categories = {
-        1: "Eletrônicos",
-        2: "Vestuario",
-        3: "Esportes",
-        4: "Móveis",
-    }
-
     return {
         "id": id,
         "title": product["title"],
@@ -53,7 +93,7 @@ async def getProduct(id):
         "price": product["price"],
         "image_url": product["image_url"],
         "condition": product["condition"],
-        "category": categories.get(product["category_id"]),
+        "category": CATEGORIES.get(product["category_id"]),
         "seller": {
             "id": product["seller_id"],
             "name": seller["name"],
@@ -90,13 +130,6 @@ async def getDetailProduct(id):
     
     seller = seller_result.data[0]
     
-    categories = {
-        1: "Eletrônicos",
-        2: "Vestuario",
-        3: "Esportes",
-        4: "Móveis",
-        }
-
     return {
         "id": id,
         "title": product["title"],
@@ -106,7 +139,7 @@ async def getDetailProduct(id):
         "condition": product["condition"],
         "subtitle" : product['subtitle'],
         "description" : product['description'],
-        "category": categories.get(product["category_id"]),
+        "category": CATEGORIES.get(product["category_id"]),
         "seller": {
             "id": product["seller_id"],
             "name": seller["name"],
@@ -129,15 +162,6 @@ def getSection(section_id:int):
         )
     return productList.data
 
-@router.get("/AllProducts")
-def getAllProducts():
-    db_response = supabase.table("products").select("*").execute()
-    if not db_response:
-         return JSONResponse(
-              status_code=404,
-              content={"mensagem" : "Erro ao buscar produtos"},
-         )
-    return db_response.data
 
 
         
