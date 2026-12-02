@@ -5,9 +5,24 @@ import ProductcardList, { type ProductCardItem } from "./productCardList"
 export default function AllProducts() {
     const navigate = useNavigate()
     const [products, setProducts] = useState<ProductCardItem[]>([])
+    const [sortOrder, setSortOrder] = useState<"lowest" | "highest">("lowest")
+    const [search, setSearch] = useState("")
+
     useEffect(()=> {
         getAllProducts().then(setProducts).catch((error) => console.error(error))
     }, [])
+
+    const filterProducts = [...products]
+    .filter((product)=>
+        product.title.
+        toLowerCase().
+        includes(search.toLowerCase().trim())
+    )
+    .sort((a,b) => 
+        sortOrder === "lowest"
+        ? a.price - b.price
+        : b.price - a.price
+    )
 
 
     return (
@@ -48,18 +63,21 @@ export default function AllProducts() {
                 <input 
                     type="text" placeholder="Pesquise o produto que deseja"     
                     className="w-120 text-center  h-12 rounded-xl border border-border bg-white px-4 text-sm text-text placeholder:text-text-secondary shadow-[0_4px_12px_rgba(30,41,59,0.03)] transition-all duration-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
                 />
                 </div>
                 <select className="bg-white border border-border rounded-lg px-4 py-2.5 text-sm text-text outline-none focus:border-green cursor-pointer"
-                    
-                                >
+                    value={sortOrder}
+                    onChange={(event) => setSortOrder(event.target.value as "lowest" | "highest")}
+                    >
                     <option value="lowest">Menor preço</option>
                     <option value="highest">Maior preço</option>
                 </select>
 
             </div>
             <div className="mt-14 grid grid-cols-4">
-                {products.map((product) => (
+                {filterProducts.map((product) => (
                     <ProductcardList
                         product={product}
                         key={product.id}

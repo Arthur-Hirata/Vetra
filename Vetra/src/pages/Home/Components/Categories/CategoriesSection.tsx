@@ -95,7 +95,7 @@ export default function CategorySection(){
             <div className="mt-14 grid grid-cols-4">
                 {filterProducts.map((product) => (
                     <ProductcardList
-                    product={product}
+                        product={product}
                         key={product.id}
                                 />
                 ))}

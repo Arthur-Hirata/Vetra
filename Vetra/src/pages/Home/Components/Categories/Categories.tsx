@@ -10,10 +10,11 @@ export default function Categories(){
                 {categories.map((category) => (
                     <CategoriesCard
                         key={category.id}
-                        image="foto.jpg"
+                        image={category.categoryImageUrl}
                         title={category.name}
                         productsAmount="120"
                         categorySlug={category.slug}
+                        
                     />
                 ))}
             </div>

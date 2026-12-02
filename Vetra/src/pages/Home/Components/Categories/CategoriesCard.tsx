@@ -10,8 +10,8 @@ export default function CategoriesCard({image, title, productsAmount, categorySl
     const navigate = useNavigate()
     return (
         <div className="bg-cards w-60 h-60  rounded-md object-cover transition:transform duration-300 hover:scale-105">
-            <div className="bg-greenBg w-60 h-40 flex items-center justify-center rounded-md">
-                <img src={image} alt="" className="w-30 h-30"/>
+            <div className=" w-60 h-40 flex items-center justify-center rounded-md">
+                <img src={image} alt="" className="w-full h-full object-contain"/>
             </div>
             <div className="flex flex-col gap-2 ml-4 mt-3">
                 <span className="font-bold">{title}</span>
