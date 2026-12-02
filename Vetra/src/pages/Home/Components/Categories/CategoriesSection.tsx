@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom"
 import { categories } from "../../../../data/categories"
 import { getCategory } from "../../../../services/ProductsApi"
-import ProductCard from "../Products/productCard"
+import ProductcardList from "../Products/productCardList"
 import { useEffect, useState } from "react"
 export default function CategorySection(){
     const navigate = useNavigate()
@@ -94,8 +94,8 @@ export default function CategorySection(){
             </div>
             <div className="mt-14 grid grid-cols-4">
                 {filterProducts.map((product) => (
-                    <ProductCard
-                    product_id={product.id}
+                    <ProductcardList
+                    product={product}
                         key={product.id}
                                 />
                 ))}

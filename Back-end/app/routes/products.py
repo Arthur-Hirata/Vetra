@@ -149,19 +149,45 @@ async def getDetailProduct(id):
     }
 @router.get("/category/{section_id}")
 def getSection(section_id:int):
-    productList = (
+    db_response = (
          supabase.table("products")
          .select("*")
          .eq("category_id", section_id)
          .execute()
     )
-    if not productList.data:
+    products = db_response.data
+    if not products:
+            return []
+    
+    seller_ids = list({
+        product["seller_id"]
+        for product in products
+        if product.get("seller_id") is not None
+    })
+    sellers_by_id = {}
+    
+    if seller_ids:
+        seller_result = (
+            supabase.table("users")
+            .select("id, name, avatar_url, address")
+            .in_("id", seller_ids)
+            .execute()
+        )
+        sellers_by_id = {
+            seller["id"]: seller
+            for seller in seller_result.data
+        }
+    
+    if any(product.get("seller_id") not in sellers_by_id for product in products):
         return JSONResponse(
             status_code=404,
-            content={"message": "Nenhum produto encontrado nesta seção"},
-        )
-    return productList.data
-
-
-
-        
+            content={"message": "Vendedor de um ou mais produtos não encontrado"},
+    )
+    return [
+        {
+             **product,
+             "seller": sellers_by_id[product["seller_id"]],
+        }
+        for product in products
+         
+    ]
