@@ -8,6 +8,7 @@ import Profile from './pages/Profile/Profile'
 import DetailProduct from './pages/Home/Components/Products/DetailProduct'
 import CategoriesSection from './pages/Home/Components/Categories/CategoriesSection'
 import AllProducts from './pages/Home/Components/Products/AllProducts'
+import AllCategories from './pages/Home/Components/Categories/AllCategories'
 import './App.css'
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
           <Route path='/products/:id' element={<DetailProduct/>}/>
           <Route path='/categories/:categorySlug' element={<CategoriesSection/>}/>
           <Route path='/products' element={<AllProducts/>} />
+          <Route path='/categories' element={<AllCategories/>} />
         </Route>
         <Route path="/login"element={<Login/>}/>
         <Route path='/create' element={<AccountCreate />}/>

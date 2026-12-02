@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom"
 interface CategoriesCardProps{
     image:string
     title:string
-    productsAmount:string
+    productsAmount:number
     categorySlug:string
 }
 

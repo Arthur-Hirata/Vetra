@@ -13,3 +13,4 @@ export const categories: Category[] = [
   { id: 4, name: "Casa e decoração", slug: "casa", categoryDesc:"Confira equipamentos, acessórios e artigos para suas atividades favoritas.",categoryImageUrl : "https://moveiseeletrofriburgo.vteximg.com.br/arquivos/ids/197051-1000-1000/Modulado---591-fundo-branco.jpg?v=639180464394970000" },
 ]
 
+export const homeCategories = categories.slice(0,4)
