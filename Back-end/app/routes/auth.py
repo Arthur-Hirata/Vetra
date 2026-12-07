@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Response, Request
+from fastapi import APIRouter, Response, Request, HTTPException
 from fastapi.responses import JSONResponse
 from app.config import SECRET_KEY
 from app.database import supabase
@@ -76,6 +76,23 @@ def validateToken(token:str) -> Optional[dict]:
         return None
     except jwt.InvalidTokenError:
         return None
+
+def getCurrentUser(request:Request) -> dict:
+    cookie = request.cookies.get("access_token")
+    if not cookie:
+        raise HTTPException(status_code=401, detail="Token ausente")
+    payload = validateToken(cookie.removeprefix("Bearer "))
+    if payload is None:
+        raise HTTPException(status_code=401, detail="Token inválido ou expirado")
+
+    email = payload['email']
+    token_version = payload['token_version']
+    if not email or token_version:
+        raise HTTPException(status_code=401, detail="Token inválido")
+    if not validateSession(email, token_version):
+        raise HTTPException(status_code=401, detail="Sessão expirada")
+
+    return payload
 
     
 @router.post("/userValidation")
