@@ -12,11 +12,8 @@ class ApiError extends Error{
 
 
 export async function  AddProduct(id:number) {
-    const response  = await fetch(`${API_URL}/UserList/AddProduct`, {
+    const response  = await fetch(`${API_URL}/UserList/AddProduct/${id}`, {
         method : "POST",
-        body : JSON.stringify({
-            id : id
-        }),
         headers: {
             "Content-Type": "application/json",
         },
