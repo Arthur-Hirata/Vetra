@@ -11,7 +11,23 @@ class ApiError extends Error{
     }
 }
 
-
+export async function getShopList() {
+    const response = await fetch(`${API_URL}/UserList/getShoppingList`, {
+        method : "GET",
+        credentials : "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    const data = await response.json()
+    if(!response.ok){
+        throw new ApiError (
+            data.mensagem || data.message || data.detail || "Erro ao adicionar produto ao carrinho",
+            data
+        )
+    }
+    return data
+}
 export async function  AddProduct(id:number) {
     const response  = await fetch(`${API_URL}/UserList/AddProduct/${id}`, {
         method : "POST",

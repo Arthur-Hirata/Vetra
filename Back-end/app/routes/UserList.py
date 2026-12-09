@@ -26,6 +26,20 @@ def addProdutct(product_id:int ,user:dict = Depends(getCurrentUser)):
 
     return {"message":"Produto adicionado com sucesso!"} 
 
+@router.get("/getShoppingList")
+def getShoppingList(user:dict = Depends(getCurrentUser)):
+     user_id = user['sub']
+
+     result = (
+          supabase.table("shopping_list")
+          .select(
+               "quantity, product:products!shopping_list_product_id_fkey"
+               "(id, title, price, image_url)"
+          )
+          .eq("user_id", user_id)
+          .execute()
+     )
+     return result.data[0]
 
 
 
@@ -49,3 +63,18 @@ def favoriteProduct(product_id:int, user:dict = Depends(getCurrentUser)):
             detail="Não foi possível adicionar o produto aos favoritos.",
         ) from error
     return {"mensagem" : "Producto adicionado com sucesso!"}
+
+
+router.get("getFavoriteList")
+def getFavoriteList(user:dict = Depends(getCurrentUser)):
+    user_id = user['sub']
+    result = (
+              supabase.table("favorites")
+              .select(
+                   "quantity, product:products!favorite_product_id_fkey"
+                   "(id, title, price, image_url)"
+              )
+              .eq("user_id", user_id)
+              .execute()
+         )
+    return result.data
