@@ -28,3 +28,20 @@ export async function  AddProduct(id:number) {
     } 
     return data
 }
+export async function FavoriteProduct(id:number) {
+    const response = await fetch(`${API_URL}/UserList/FavoriteProduct/${id}`, {
+        method : 'POST',
+        credentials : "include",
+        headers : {
+            "Content-Type": "application/json",
+        }
+    })
+    const data = await response.json()
+    if (!response.ok){
+        throw new ApiError(
+            data.mensagem || data.message ||  "Erro ao favoritar produto",
+            data
+        )
+    }
+    return data
+}

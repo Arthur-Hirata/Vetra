@@ -87,7 +87,7 @@ def getCurrentUser(request:Request) -> dict:
 
     email = payload['email']
     token_version = payload['token_version']
-    if not email or token_version:
+    if not email or token_version is None:
         raise HTTPException(status_code=401, detail="Token inválido")
     if not validateSession(email, token_version):
         raise HTTPException(status_code=401, detail="Sessão expirada")

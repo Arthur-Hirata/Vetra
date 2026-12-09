@@ -10,7 +10,7 @@ export default function Notification({title, content, buttonText, onButtonClick}
         <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-6 right-6 z-50 flex w-[min(380px,calc(100vw-3rem))] items-start gap-4 rounded-2xl border border-sucess/20 bg-cards p-4 shadow-[0_18px_45px_rgba(30,41,59,0.14)] animate-[toast-in_300ms_ease-out]"
+            className="fixed bottom-6 right-6 z-50 flex w-[min(380px,calc(100vw-3rem))] items-start gap-4 rounded-2xl border border-sucess/20 bg-greenBg p-4 shadow-[0_18px_45px_rgba(30,41,59,0.14)] animate-[toast-in_300ms_ease-out]"
         >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sucess/15 text-lg font-bold text-sucess">
                 <span aria-hidden="true">&#10003;</span>

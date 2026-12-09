@@ -3,13 +3,17 @@ import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { getDetailProduct } from "../../../../services/ProductsApi"
 import Button from "../../../../Components/Button"
-
+import { AddProduct } from "../../../../services/ProductListApi"
+import Notification from "../../../../Components/Notification"
 
 export default function DetailProduct(){
     const navigate = useNavigate()
     const {id} = useParams<{id:string}>()
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
+    const [notificationVisible, setNotificationVisible] = useState(false)
+
+
 
     useEffect(()=> {
         setLoading(true)
@@ -18,6 +22,17 @@ export default function DetailProduct(){
             .catch((error) => console.log(error))
             .finally(() => setLoading(false))
     }, [id])
+    function addCart(id:number){
+        try{
+            AddProduct(id)
+            setNotificationVisible(true)
+        }
+        catch(error:unknown){
+            if (error instanceof Error){
+                console.log(error.message)
+            }
+        }
+    }
     if (loading || !product){
         return (
             <div className="flex flex-col mb-140 ml-20 animate-pulse">
@@ -102,7 +117,7 @@ export default function DetailProduct(){
                             <p className="text-5xl text-green font-semibold">R$ {product.price.toFixed(2).replace(".", ",")}</p>
                             <hr className="w-120 self-center border-text-secondary" />
                             <p>{product.subtitle}</p>
-                            <Button children={" 🛒 Comprar agora"} className="w-70 h-15 self-center mt-4"/>
+                            <Button children={" Adicionar ao carrinho 🛒"} className="w-70 h-15 self-center mt-4" onClick={()=> addCart(product.id)} />
                         </div>
                     </div>
                 </div>
@@ -129,6 +144,14 @@ export default function DetailProduct(){
                 <div className="w-24 h-0.5 bg-text-secondary rounded-md mt-1"></div>
                 <p className="mt-3 w-180 text-xl text-text-secondary">{product.description}</p>
             </div>
+            {notificationVisible && (
+                <Notification 
+                    buttonText="Fechar"
+                    content="Item adicionado ao carrinho"
+                    title="Sucesso!"
+                    onButtonClick={() => setNotificationVisible(false)}
+                />
+            )}
         </div>
     )
 }

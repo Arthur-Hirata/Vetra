@@ -2,12 +2,18 @@ import Button from "../../../../Components/Button"
 import { useNavigate } from "react-router-dom"
 import { getProducts } from "../../../../services/ProductsApi"
 import { useEffect, useState } from "react"
+import { FavoriteProduct } from "../../../../services/ProductListApi"
+import Notification from "../../../../Components/Notification"
+
+
+
 interface ProductCardPropos {
     product_id :number
 }
 export default function ProductCard({product_id} :ProductCardPropos){
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
+    const [notificationVisible, setNotificationVisible] = useState(false)
     useEffect(()=>{
         setLoading(true)
         getProducts(product_id)
@@ -15,7 +21,22 @@ export default function ProductCard({product_id} :ProductCardPropos){
             .catch((error) => console.error(error))
             .finally(() => setLoading(false))
     }, [product_id])
+
+
     const navigate = useNavigate()
+
+    function favProduct(id:number){
+        try{
+            FavoriteProduct(id)
+            setNotificationVisible(true)
+        }
+        catch(error:unknown){
+            if (error instanceof Error){
+                console.log(error.message)
+            }
+        }
+    }
+
     if (loading || !product) {
         return (
             <div className="flex flex-col bg-white h-90 w-65 rounded-xl p-2 shadow-card animate-pulse">
@@ -55,7 +76,7 @@ export default function ProductCard({product_id} :ProductCardPropos){
                     className="w-full h-full object-contain rounded-md"
                 />
                 <button className="absolute top-2 right-2 bg-white rounded-full p-2">
-                    <i className="fa-solid fa-heart text-green"></i>
+                    <i className="fa-solid fa-heart text-green transform:transform duration-300 hover:scale-115 hover:cursor-pointer" onClick={() => favProduct(product.id)}></i>
                 </button>
             </div>
 
@@ -100,6 +121,15 @@ export default function ProductCard({product_id} :ProductCardPropos){
                 </div>
             </div>
             <Button children="Ver detalhes" className="text-sm w-45 h-10 mt-4 justify ml-7" onClick={() =>  navigate(`/products/${product_id}`)}/>
+            {notificationVisible && (
+                <Notification 
+                    buttonText="Fechar"
+                    content="Item favoritado"
+                    title="Sucesso!"
+                    onButtonClick={()=> setNotificationVisible(false)}
+                
+                />
+            )}
         </div>
     );
 }
