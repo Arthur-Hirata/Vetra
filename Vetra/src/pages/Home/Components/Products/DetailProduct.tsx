@@ -4,15 +4,17 @@ import { useEffect, useState } from "react"
 import { getDetailProduct } from "../../../../services/ProductsApi"
 import Button from "../../../../Components/Button"
 import { AddProduct } from "../../../../services/ProductListApi"
-import Notification from "../../../../Components/Notification"
+import ItemNotification from "../../../../Components/ItemNotification"
 
 export default function DetailProduct(){
     const navigate = useNavigate()
     const {id} = useParams<{id:string}>()
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
-    const [notificationVisible, setNotificationVisible] = useState(false)
-
+    const [notification, setNotification] = useState<{
+        success: boolean
+        message?: string
+    } | null>(null)
 
 
     useEffect(()=> {
@@ -22,15 +24,16 @@ export default function DetailProduct(){
             .catch((error) => console.log(error))
             .finally(() => setLoading(false))
     }, [id])
-    function addCart(id:number){
+    async function addCart(id:number){
         try{
-            AddProduct(id)
-            setNotificationVisible(true)
+            await AddProduct(id)
+            setNotification({ success: true })
         }
         catch(error:unknown){
-            if (error instanceof Error){
-                console.log(error.message)
-            }
+            setNotification({
+                success: false,
+                message: error instanceof Error ? error.message : undefined,
+            })
         }
     }
     if (loading || !product){
@@ -144,12 +147,12 @@ export default function DetailProduct(){
                 <div className="w-24 h-0.5 bg-text-secondary rounded-md mt-1"></div>
                 <p className="mt-3 w-180 text-xl text-text-secondary">{product.description}</p>
             </div>
-            {notificationVisible && (
-                <Notification 
-                    buttonText="Fechar"
-                    content="Item adicionado ao carrinho"
-                    title="Sucesso!"
-                    onButtonClick={() => setNotificationVisible(false)}
+            {notification && (
+                <ItemNotification
+                    action="cart"
+                    success={notification.success}
+                    message={notification.message}
+                    onClose={() => setNotification(null)}
                 />
             )}
         </div>

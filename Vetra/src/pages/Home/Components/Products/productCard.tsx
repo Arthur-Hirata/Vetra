@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { getProducts } from "../../../../services/ProductsApi"
 import { useEffect, useState } from "react"
 import { FavoriteProduct } from "../../../../services/ProductListApi"
-import Notification from "../../../../Components/Notification"
+import ItemNotification from "../../../../Components/ItemNotification"
 
 
 
@@ -13,7 +13,10 @@ interface ProductCardPropos {
 export default function ProductCard({product_id} :ProductCardPropos){
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
-    const [notificationVisible, setNotificationVisible] = useState(false)
+    const [notification, setNotification] = useState<{
+        success: boolean
+        message?: string
+    } | null>(null)
     useEffect(()=>{
         setLoading(true)
         getProducts(product_id)
@@ -25,15 +28,16 @@ export default function ProductCard({product_id} :ProductCardPropos){
 
     const navigate = useNavigate()
 
-    function favProduct(id:number){
+    async function favProduct(id:number){
         try{
-            FavoriteProduct(id)
-            setNotificationVisible(true)
+            await FavoriteProduct(id)
+            setNotification({ success: true })
         }
         catch(error:unknown){
-            if (error instanceof Error){
-                console.log(error.message)
-            }
+            setNotification({
+                success: false,
+                message: error instanceof Error ? error.message : undefined,
+            })
         }
     }
 
@@ -121,13 +125,12 @@ export default function ProductCard({product_id} :ProductCardPropos){
                 </div>
             </div>
             <Button children="Ver detalhes" className="text-sm w-45 h-10 mt-4 justify ml-7" onClick={() =>  navigate(`/products/${product_id}`)}/>
-            {notificationVisible && (
-                <Notification 
-                    buttonText="Fechar"
-                    content="Item favoritado"
-                    title="Sucesso!"
-                    onButtonClick={()=> setNotificationVisible(false)}
-                
+            {notification && (
+                <ItemNotification
+                    action="favorite"
+                    success={notification.success}
+                    message={notification.message}
+                    onClose={() => setNotification(null)}
                 />
             )}
         </div>

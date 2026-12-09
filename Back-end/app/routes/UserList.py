@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException
+from postgrest.exceptions import APIError
 from app.database import supabase
 from app.routes.auth import getCurrentUser
 router = APIRouter()
@@ -7,30 +7,45 @@ router = APIRouter()
 @router.post("/AddProduct/{product_id}")
 def addProdutct(product_id:int ,user:dict = Depends(getCurrentUser)):
     user_id = user['sub']
-
-    result = (
-        supabase.table("shopping_list")
-        .upsert(
-            {"user_id" : user_id, "product_id" : product_id},
-            on_conflict="user_id,product_id",
-            ignore_duplicates=True
-        )
-        .execute()
-    )
+    try:
+        supabase.table("shopping_list").insert({
+            "user_id" : user_id,
+            "product_id" : product_id,
+            "quantity" : 1
+        }).execute()
+    except APIError as error:
+        if error.code == "23505":
+            raise HTTPException(
+                status_code=409,
+                detail="Este produto já está no carrinho",
+            ) from error
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível adicionar o produto ao carrinho.",
+        ) from error
 
     return {"message":"Produto adicionado com sucesso!"} 
+
+
+
+
 
 @router.post("/FavoriteProduct/{product_id}")
 def favoriteProduct(product_id:int, user:dict = Depends(getCurrentUser)):
     user_id = user['sub']
-    result = (
-        supabase.table("favorites")
-                .upsert(
-                    {"user_id" : user_id, "product_id" : product_id},
-                    on_conflict="user_id,product_id",
-                    ignore_duplicates=True
-                )
-        .execute()
-    )
-
+    try:
+            supabase.table("favorites").insert({
+                "user_id" : user_id,
+                "product_id" : product_id,
+            }).execute()
+    except APIError as error:
+        if error.code == "23505":
+            raise HTTPException(
+                 status_code=409,
+                 detail="Este produto já está na sua lista de favoritos",
+            ) from error
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível adicionar o produto aos favoritos.",
+        ) from error
     return {"mensagem" : "Producto adicionado com sucesso!"}

@@ -3,8 +3,9 @@ class ApiError extends Error{
     data:{
         wait_time?:number
         message?: string
+        detail?: string
     }
-    constructor(message:string, data : {wait_time?: number; message?: string}){
+    constructor(message:string, data : {wait_time?: number; message?: string; detail?: string}){
         super(message)
         this.data = data
     }
@@ -22,7 +23,7 @@ export async function  AddProduct(id:number) {
     const data = await response.json()
     if (!response.ok){
         throw new ApiError(
-            data.mensagem || data.message || "Erro adicionar produto produtos",
+            data.mensagem || data.message || data.detail || "Erro ao adicionar produto ao carrinho",
             data
         )
     } 
@@ -39,7 +40,7 @@ export async function FavoriteProduct(id:number) {
     const data = await response.json()
     if (!response.ok){
         throw new ApiError(
-            data.mensagem || data.message ||  "Erro ao favoritar produto",
+            data.mensagem || data.message || data.detail || "Erro ao favoritar produto",
             data
         )
     }
