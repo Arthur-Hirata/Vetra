@@ -5,13 +5,18 @@ import { useNavigate } from "react-router-dom"
 import { useCallback, useEffect, useState } from "react"
 import { getCurrentUser } from "../services/AuthApi"
 import { Logout } from "../services/AuthApi"
-
+import ShoppingCartPopover from "./ShoppingCartePopover"
 function Navbar(){
     const navigate = useNavigate()
     const [isAuthenticated, setIsAuthenticated] = useState(false)
-    const [userName, setUsername] = useState("")
     const [menuOpen, setMenuOpen] = useState(false)
+    const [cartOpen, setCartOpen] = useState(false)
     const [avatar, setAvatarUrl] = useState("")
+    const [userName, setUsername] = useState("")
+    
+
+
+
     const validateSession = useCallback(async () => {
         try{
             const data = await getCurrentUser()
@@ -72,9 +77,21 @@ function Navbar(){
                     <button aria-label="Favoritos" className="text-error transition-transform duration-300 hover:scale-105">
                         <i className="fa-solid fa-heart" aria-hidden="true" />
                     </button>
-                    <button aria-label="Carrinho" className="transition-transform duration-300 hover:scale-105">
+                    <div className="relative">
+                        <button
+                            type="button"
+                            aria-label="Carrinho"
+                            aria-expanded={cartOpen}
+                            onClick={() => setCartOpen((open) => !open)}
+                                className="transition-transform duration-300 hover:scale-105"
+                        >
                         <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
-                    </button>
+                        </button>
+
+                        {cartOpen && (
+                            <ShoppingCartPopover onClose={() => setCartOpen(false)} />
+                        )}
+                    </div>
                     <Button onClick={handleUserClick} className="flex items-center justify-center gap-2 px-2">
                     {isAuthenticated ?(
                         <>

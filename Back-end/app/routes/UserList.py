@@ -39,7 +39,7 @@ def getShoppingList(user:dict = Depends(getCurrentUser)):
           .eq("user_id", user_id)
           .execute()
      )
-     return result.data[0]
+     return result.data
 
 
 
