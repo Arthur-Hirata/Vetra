@@ -2,9 +2,10 @@ import { useParams } from "react-router-dom"
 import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { getDetailProduct } from "../../../../services/ProductsApi"
-import Button from "../../../../Components/Button"
 import { AddProduct } from "../../../../services/ProductListApi"
+import Button from "../../../../Components/Button"
 import ItemNotification from "../../../../Components/ItemNotification"
+import { categories } from "../../../../data/categories"
 
 export default function DetailProduct(){
     const navigate = useNavigate()
@@ -92,12 +93,21 @@ export default function DetailProduct(){
         ) 
 
     }
+    function goToCategory(){
+        const category = categories.find(
+            (item) => item.id === product.category_id
+        )
+        if (category){
+            navigate(`/categories/${category.slug}`)
+        }
+    }
+
     return (
-        <div className="flex flex-col mb-140 ml-20">
+        <div className="flex flex-col mb-30 ml-20">
             <div className="flex flex-row gap-10 mt-4 items-center">
                 <i className="fas fa-house trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer text-green text-2xl" onClick={() =>navigate("/")}></i>
                 <p>{'>'}</p>
-                <p className="trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer">{product.category}</p>
+                <p className="trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer" onClick={goToCategory}>{product.category}</p>
                 <p>{'>'}</p>
                 <p className="trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer">{product.title}</p>
             </div>

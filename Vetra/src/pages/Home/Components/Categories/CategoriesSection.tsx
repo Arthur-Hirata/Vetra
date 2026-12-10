@@ -35,7 +35,7 @@ export default function CategorySection(){
     )
 
     return (
-        <div className="flex flex-col mb-140 ml-20 mr-20">
+        <div className="flex flex-col mb-30 ml-20 mr-20">
             <div className="flex flex-row gap-10 mt-4 items-center">
                 <i className="fas fa-house trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer text-green text-2xl" onClick={() =>navigate("/")}></i>
                 <p>{'>'}</p>

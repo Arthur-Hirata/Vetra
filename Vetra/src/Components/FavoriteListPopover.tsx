@@ -3,8 +3,6 @@ import { getFavoriteList } from "../services/ProductListApi"
 interface FavoriteCartPopoverProps {
     onClose: () => void
 }
-
-
 export default function FavoriteListPopover({ onClose }: FavoriteCartPopoverProps) {
     const [items, setItens] = useState<any[]>([])
     useEffect(() => {

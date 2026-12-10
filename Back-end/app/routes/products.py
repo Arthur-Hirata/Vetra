@@ -139,6 +139,7 @@ async def getDetailProduct(id):
         "subtitle" : product['subtitle'],
         "description" : product['description'],
         "category": CATEGORIES.get(product["category_id"]),
+        "category_id" : product["category_id"],
         "seller": {
             "id": product["seller_id"],
             "name": seller["name"],
