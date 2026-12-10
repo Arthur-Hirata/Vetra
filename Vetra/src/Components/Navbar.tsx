@@ -6,11 +6,13 @@ import { useCallback, useEffect, useState } from "react"
 import { getCurrentUser } from "../services/AuthApi"
 import { Logout } from "../services/AuthApi"
 import ShoppingCartPopover from "./ShoppingCartePopover"
+import FavoriteListPopover from "./FavoriteListPopover"
 function Navbar(){
     const navigate = useNavigate()
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
     const [cartOpen, setCartOpen] = useState(false)
+    const [Favopen, setFavOpen] = useState(false)
     const [avatar, setAvatarUrl] = useState("")
     const [userName, setUsername] = useState("")
     
@@ -74,9 +76,22 @@ function Navbar(){
                         <i className="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-text-secondary" aria-hidden="true" />
                         <Input placeholder="Procure pelo produto que deseja" type="text" classname="w-full pl-9 placeholder:text-xs" />
                     </div>
-                    <button aria-label="Favoritos" className="text-error transition-transform duration-300 hover:scale-105">
+                    <div className="relative">
+                    <button 
+                    aria-label="Favoritos"
+                    aria-expanded={Favopen}
+                    className="text-error transition-transform duration-300 hover:scale-105"
+                     onClick={() => setFavOpen((open) => !open)}
+                    
+                    >
                         <i className="fa-solid fa-heart" aria-hidden="true" />
                     </button>
+                        {Favopen && (
+                            <FavoriteListPopover  onClose={() => setFavOpen(false)}/>
+                        )}
+
+
+                    </div>
                     <div className="relative">
                         <button
                             type="button"

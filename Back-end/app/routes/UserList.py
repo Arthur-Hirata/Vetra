@@ -65,14 +65,14 @@ def favoriteProduct(product_id:int, user:dict = Depends(getCurrentUser)):
     return {"mensagem" : "Producto adicionado com sucesso!"}
 
 
-router.get("getFavoriteList")
+@router.get("/getFavoriteList")
 def getFavoriteList(user:dict = Depends(getCurrentUser)):
     user_id = user['sub']
     result = (
               supabase.table("favorites")
               .select(
-                   "quantity, product:products!favorite_product_id_fkey"
-                   "(id, title, price, image_url)"
+                   "product:products!favorites_product_id_fkey"
+                    "(id, title, price, image_url)"
               )
               .eq("user_id", user_id)
               .execute()

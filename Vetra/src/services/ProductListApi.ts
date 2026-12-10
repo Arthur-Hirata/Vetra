@@ -28,6 +28,28 @@ export async function getShopList() {
     }
     return data
 }
+
+
+export async function getFavoriteList() {
+    const response = await fetch(`${API_URL}/UserList/getFavoriteList`, {
+        method : "GET",
+        credentials : "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    const data = await response.json()
+    if(!response.ok){
+        throw new ApiError (
+            data.mensagem || data.message || data.detail || "Erro ao adicionar produto ao carrinho",
+            data
+        )
+    }
+    return data
+}
+
+
+
 export async function  AddProduct(id:number) {
     const response  = await fetch(`${API_URL}/UserList/AddProduct/${id}`, {
         method : "POST",
