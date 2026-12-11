@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import { getShopList } from "../services/ProductListApi"
+import { UpdateQuanitty } from "../services/ProductListApi"
+import { deleteListProduct } from "../services/ProductListApi"
 interface ShoppingCartPopoverProps {
     onClose: () => void
 }
@@ -12,7 +14,42 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
         .catch((error) => console.log(error))
     }, [])
     const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+    async function IncreaseQuantity(id:number,OldQuantity:number){
+        try{
+            await UpdateQuanitty(id, OldQuantity + 1)
+            const updateItens = await getShopList()
+            setItens(updateItens)
+
+        }catch(error:unknown){
+            console.log(error)
+        }
+    }
+    async function  DecreaseQuantity(id:number, OldQuantity:number) {
+        if (OldQuantity > 1){
+            try{
+                await UpdateQuanitty(id, OldQuantity - 1)
+                const updateItens = await getShopList()
+                setItens(updateItens)
     
+            }catch(error:unknown){
+                console.log(error)
+            }
+        }
+        else{
+            try{
+                await deleteListProduct(id)
+                const updateItens = await getShopList()
+                setItens(updateItens)
+    
+            }catch(error:unknown){
+                console.log(error)
+            }
+        }
+    }
+
+
+
+
     return (
         <div
             role="dialog"
@@ -46,8 +83,8 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
                                 Quantidade: {item.quantity}
                             </p>
                             <div className="flex flex-row gap-4">
-                                <button>+</button>
-                                <button>-</button>
+                                <button onClick={() => IncreaseQuantity(item.product.id, item.quantity)}>+</button>
+                                <button onClick={() => DecreaseQuantity(item.product.id, item.quantity)}>-</button>
                             </div>
                         </div>
                         <span className="text-sm font-semibold text-green">

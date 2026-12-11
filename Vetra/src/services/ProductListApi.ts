@@ -87,7 +87,7 @@ export async function FavoriteProduct(id:number) {
 
 
 export async function  UpdateQuanitty(id:number,quantity:number) {
-    const response = await fetch(`${API_URL}/UserList/${id}`, {
+    const response = await fetch(`${API_URL}/UserList/UpdateQuantity/${id}`, {
         method : "PATCH",
         credentials : "include",
         headers : {
@@ -101,6 +101,23 @@ export async function  UpdateQuanitty(id:number,quantity:number) {
     if (!response.ok){
         throw new ApiError(
             data.mensagem || data.message || data.detail || "Erro ao mudar quantidade",
+            data
+        )
+    }
+    return data
+}
+export async function  deleteListProduct(id:number) {
+    const response = await fetch(`${API_URL}/UserList/DeleteList/${id}`, {
+        method : "DELETE",
+        credentials : "include",
+        headers : {
+            "Content-Type": "application/json",
+        },
+    })
+    const data = await response.json()
+    if (!response.ok){
+        throw new ApiError(
+            data.mensagem || data.message || data.detail || "Erro ao remover produto da lista",
             data
         )
     }
