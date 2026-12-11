@@ -1,8 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from postgrest.exceptions import APIError
 from app.database import supabase
 from app.routes.auth import getCurrentUser
 router = APIRouter()
+
+class QuantityUpdate(BaseModel):
+    quantity: int = Field(ge=1)
+
+
 
 @router.post("/AddProduct/{product_id}")
 def addProdutct(product_id:int ,user:dict = Depends(getCurrentUser)):
@@ -40,6 +46,20 @@ def getShoppingList(user:dict = Depends(getCurrentUser)):
           .execute()
      )
      return result.data
+
+@router.patch("/UpdateQuantity/{product_id}")
+def UpdateQuantity(product_id:int, body:QuantityUpdate, user:dict = Depends(getCurrentUser)):
+    user_id = user['sub']
+    result = (
+        supabase.table("shopping_list")
+        .update({"quantity": body.quantity})
+        .eq("user_id", user['sub'])
+        .eq("product_id", product_id)
+        .execute()
+    )
+    if not result.data:
+         raise HTTPException(status_code=404, detail="Produto não encontrado no carrinho")
+    return {"message": "Quantidade atualizada", "quantity": body.quantity}
 
 
 

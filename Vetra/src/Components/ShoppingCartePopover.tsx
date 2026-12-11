@@ -45,6 +45,10 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
                             <p className="text-xs text-text-secondary">
                                 Quantidade: {item.quantity}
                             </p>
+                            <div className="flex flex-row gap-4">
+                                <button>+</button>
+                                <button>-</button>
+                            </div>
                         </div>
                         <span className="text-sm font-semibold text-green">
                         {item.product.price}

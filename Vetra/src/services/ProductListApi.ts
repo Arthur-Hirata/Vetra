@@ -84,3 +84,25 @@ export async function FavoriteProduct(id:number) {
     }
     return data
 }
+
+
+export async function  UpdateQuanitty(id:number,quantity:number) {
+    const response = await fetch(`${API_URL}/UserList/${id}`, {
+        method : "PATCH",
+        credentials : "include",
+        headers : {
+            "Content-Type": "application/json",
+        },
+        body : JSON.stringify({
+            quantity : quantity
+        })
+    })
+    const data = await response.json()
+    if (!response.ok){
+        throw new ApiError(
+            data.mensagem || data.message || data.detail || "Erro ao mudar quantidade",
+            data
+        )
+    }
+    return data
+}
