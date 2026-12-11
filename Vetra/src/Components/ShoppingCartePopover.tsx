@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react"
-import { getShopList } from "../services/ProductListApi"
-import { UpdateQuanitty } from "../services/ProductListApi"
-import { deleteListProduct } from "../services/ProductListApi"
+import { useCallback, useEffect, useState } from "react"
+import {deleteListProduct,getShopList, UpdateQuanitty,} from "../services/ProductListApi"
 interface ShoppingCartPopoverProps {
     onClose: () => void
 }
@@ -9,46 +7,35 @@ interface ShoppingCartPopoverProps {
 
 export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProps) {
     const [items, setItens] = useState<any[]>([])
-    useEffect(() => {
-        getShopList().then(setItens)
-        .catch((error) => console.log(error))
+    const [busyProductId, setBusyProductId] = useState<number | null>(null)
+
+    const refreshItems = useCallback(async () => {
+        const updatedItems = await getShopList()
+        setItens(updatedItems)
     }, [])
+
+    useEffect(() => {
+        void refreshItems().catch((error) => console.error("Erro ao carregar carrinho:", error))
+    }, [refreshItems])
+
     const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
-    async function IncreaseQuantity(id:number,OldQuantity:number){
-        try{
-            await UpdateQuanitty(id, OldQuantity + 1)
-            const updateItens = await getShopList()
-            setItens(updateItens)
 
-        }catch(error:unknown){
-            console.log(error)
+    async function changeQuantity(productId: number, currentQuantity: number, change: number) {
+        setBusyProductId(productId)
+        try {
+            const nextQuantity = currentQuantity + change
+            if (nextQuantity < 1) {
+                await deleteListProduct(productId)
+            } else {
+                await UpdateQuanitty(productId, nextQuantity)
+            }
+            await refreshItems()
+        } catch (error) {
+            console.error("Erro ao atualizar quantidade do carrinho:", error)
+        } finally {
+            setBusyProductId(null)
         }
     }
-    async function  DecreaseQuantity(id:number, OldQuantity:number) {
-        if (OldQuantity > 1){
-            try{
-                await UpdateQuanitty(id, OldQuantity - 1)
-                const updateItens = await getShopList()
-                setItens(updateItens)
-    
-            }catch(error:unknown){
-                console.log(error)
-            }
-        }
-        else{
-            try{
-                await deleteListProduct(id)
-                const updateItens = await getShopList()
-                setItens(updateItens)
-    
-            }catch(error:unknown){
-                console.log(error)
-            }
-        }
-    }
-
-
-
 
     return (
         <div
@@ -72,23 +59,44 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
             </header>
 
             <div className="max-h-72 space-y-3 overflow-y-auto">
+                {items.length === 0 && (
+                    <p className="py-6 text-center text-sm text-text-secondary">
+                        Seu carrinho está vazio.
+                    </p>
+                )}
                 {items.map((item) => (
                     <article key={item.product.id} className="flex items-center gap-3">
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-card-secondary text-xl text-green">
-                             <img src={item.product.image_url} alt={item.product.title} />
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-card-secondary text-xl text-green">
+                            <img className="h-full w-full object-contain" src={item.product.image_url} alt={item.product.title} />
                         </div>
                         <div className="min-w-0 flex-1">
                             <h3 className="truncate text-sm font-medium text-text">{item.product.title}</h3>
-                            <p className="text-xs text-text-secondary">
-                                Quantidade: {item.quantity}
-                            </p>
-                            <div className="flex flex-row gap-4">
-                                <button onClick={() => IncreaseQuantity(item.product.id, item.quantity)}>+</button>
-                                <button onClick={() => DecreaseQuantity(item.product.id, item.quantity)}>-</button>
+                            <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-border bg-background p-1">
+                                <button
+                                    type="button"
+                                    aria-label={`Diminuir quantidade de ${item.product.title}`}
+                                    disabled={busyProductId === item.product.id}
+                                    onClick={() => void changeQuantity(item.product.id, item.quantity, -1)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-card-secondary hover:text-text disabled:cursor-wait disabled:opacity-50"
+                                >
+                                    <i className="fa-solid fa-minus text-xs" aria-hidden="true" />
+                                </button>
+                                <span className="min-w-5 text-center text-sm font-semibold text-text">
+                                    {item.quantity}
+                                </span>
+                                <button
+                                    type="button"
+                                    aria-label={`Aumentar quantidade de ${item.product.title}`}
+                                    disabled={busyProductId === item.product.id}
+                                    onClick={() => void changeQuantity(item.product.id, item.quantity, 1)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-md text-primary transition-colors hover:bg-greenBg disabled:cursor-wait disabled:opacity-50"
+                                >
+                                    <i className="fa-solid fa-plus text-xs" aria-hidden="true" />
+                                </button>
                             </div>
                         </div>
-                        <span className="text-sm font-semibold text-green">
-                        {item.product.price}
+                        <span className="shrink-0 text-sm font-semibold text-green">
+                            {item.product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                         </span>
                     </article>
                 ))}
@@ -98,7 +106,7 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
 
             <div className="mb-3 flex justify-between font-semibold text-text">
                 <span>Total</span>
-                <span>{total}</span>
+                <span>{total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
             </div>
 
             <button

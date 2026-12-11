@@ -54,6 +54,7 @@ def UpdateQuantity(product_id:int, body:QuantityUpdate, user:dict = Depends(getC
         .update({"quantity": body.quantity})
         .eq("user_id", user['sub'])
         .eq("product_id", product_id)
+        .select("product_id")
         .execute()
     )
     if not result.data:
@@ -67,6 +68,7 @@ def DeleteProductList(product_id:int, user:dict = Depends(getCurrentUser)):
         .delete()
         .eq("user_id", user['sub'])
         .eq("product_id", product_id)
+        .select("product_id")
         .execute()
     )
     if not result.data:
@@ -95,6 +97,24 @@ def favoriteProduct(product_id:int, user:dict = Depends(getCurrentUser)):
             detail="Não foi possível adicionar o produto aos favoritos.",
         ) from error
     return {"mensagem" : "Producto adicionado com sucesso!"}
+
+@router.delete("/UnfavoriteProduct/{product_id}")
+def unfavoriteProduct(product_id:int, user:dict = Depends(getCurrentUser)):
+    result = (
+        supabase.table("favorites")
+        .delete()
+        .eq("user_id", user['sub'])
+        .eq("product_id", product_id)
+        .select("product_id")
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(
+            status_code=404,
+            detail="Produto não encontrado nos favoritos"
+        )
+    return {"mensagem": "Produto removido com sucesso"}
+
 
 
 @router.get("/getFavoriteList")

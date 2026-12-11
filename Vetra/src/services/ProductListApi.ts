@@ -117,7 +117,24 @@ export async function  deleteListProduct(id:number) {
     const data = await response.json()
     if (!response.ok){
         throw new ApiError(
-            data.mensagem || data.message || data.detail || "Erro ao remover produto da lista",
+            data.mensagem || data.message || data.detail || "Erro ao remover produto da lista de compras",
+            data
+        )
+    }
+    return data
+}
+export async function  UnfavoriteProduct(id:number) {
+    const response = await fetch(`${API_URL}/UserList/UnfavoriteProduct/${id}`, {
+        method: "DELETE",
+        credentials : "include",
+        headers : {
+            "Content-Type": "application/json",
+        },
+    })
+    const data = await response.json()
+    if (!response.ok){
+        throw new ApiError(
+            data.mensagem || data.message || data.detail || "Erro ao remover produto da lista de favoritos",
             data
         )
     }
