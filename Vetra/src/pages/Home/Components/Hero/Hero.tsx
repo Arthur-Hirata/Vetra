@@ -1,8 +1,9 @@
 import HeroCard from "./HeroCard"
-
+import { useNavigate } from "react-router-dom"
 
 
 export default function Hero() {
+    const navigate = useNavigate()
     return (
         <section className="mx-auto mt-8 w-full max-w-6xl px-4 sm:px-6" aria-labelledby="hero-title">
             <div className="grid items-center gap-8 rounded-3xl border border-border bg-cards p-6 shadow-card sm:p-10 lg:grid-cols-2 lg:gap-12 lg:p-14">
@@ -22,8 +23,8 @@ export default function Hero() {
                     </p>
 
                     <div className="flex flex-row mt-4 gap-10">
-                    <button className="bg-green w-60 h-10 rounded-md text-white transition:transform duration-300 hover:scale-105">Explorar Produtos →</button>
-                    <button className="border border-green w-60 h-10 rounded-md text-green transition:transform duration-300 hover:scale-105">Começar a vender</button>
+                    <button className="bg-green w-60 h-10 rounded-md text-white transition:transform duration-300 hover:scale-105" onClick={() => navigate("/products")}>Explorar Produtos →</button>
+                    <button className="border border-green w-60 h-10 rounded-md text-green transition:transform duration-300 hover:scale-105" onClick={() => navigate("/annouceProduct")}>Começar a vender</button>
                 </div>
                 </div>
 
