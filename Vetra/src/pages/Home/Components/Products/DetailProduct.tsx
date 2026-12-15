@@ -18,6 +18,7 @@ export default function DetailProduct(){
     const [notification, setNotification] = useState<{
         success: boolean
         message?: string
+        action : "cart" | "favorite"
     } | null>(null)
     const productId = Number(id)
     const isFavorited = favoriteList.some(
@@ -39,11 +40,12 @@ export default function DetailProduct(){
         try{
             await AddProduct(id)
             await refreshLists()
-            setNotification({ success: true })
+            setNotification({ success: true, action : "cart"})
         }
         catch(error:unknown){
             setNotification({
                 success: false,
+                action : "cart",
                 message: error instanceof Error ? error.message : undefined,
             })
         }
@@ -52,11 +54,12 @@ export default function DetailProduct(){
             try{
                 await FavoriteProduct(id)
                 await refreshLists()
-                setNotification({ success: true })
+                setNotification({ success: true, action : "favorite"})
             }
             catch(error:unknown){
                 setNotification({
                     success: false,
+                    action : "favorite",
                     message: error instanceof Error ? error.message : undefined,
                 })
             }
@@ -194,7 +197,7 @@ export default function DetailProduct(){
             </div>
             {notification && (
                 <ItemNotification
-                    action="cart"
+                    action={notification.action}
                     success={notification.success}
                     message={notification.message}
                     onClose={() => setNotification(null)}

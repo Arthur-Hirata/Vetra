@@ -13,6 +13,19 @@ class QuantityUpdate(BaseModel):
 @router.post("/AddProduct/{product_id}")
 def addProdutct(product_id:int ,user:dict = Depends(getCurrentUser)):
     user_id = user['sub']
+    response = (
+        supabase.table("products")
+        .select("seller_id")
+        .eq("id", product_id)
+        .execute()
+    )
+    seller_id = response.data[0]["seller_id"]
+    if str(user_id) == str(seller_id):
+        raise HTTPException(
+            status_code=500,
+            detail="Você não pode adicionar seus itens a lista de compras"
+        )
+
     try:
         supabase.table("shopping_list").insert({
             "user_id" : user_id,
