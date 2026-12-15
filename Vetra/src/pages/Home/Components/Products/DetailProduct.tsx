@@ -5,6 +5,7 @@ import { getDetailProduct } from "../../../../services/ProductsApi"
 import { AddProduct } from "../../../../services/ProductListApi"
 import { categories } from "../../../../data/categories"
 import { useShoppingLists } from "../../../../services/ShoppingListsContext"
+import { FavoriteProduct } from "../../../../services/ProductListApi"
 import Button from "../../../../Components/Button"
 import ItemNotification from "../../../../Components/ItemNotification"
 
@@ -40,6 +41,19 @@ export default function DetailProduct(){
             })
         }
     }
+    async function favProduct(id:number){
+            try{
+                await FavoriteProduct(id)
+                await refreshLists()
+                setNotification({ success: true })
+            }
+            catch(error:unknown){
+                setNotification({
+                    success: false,
+                    message: error instanceof Error ? error.message : undefined,
+                })
+            }
+        }
     if (loading || !product){
         return (
             <div className="flex flex-col mb-140 ml-20 animate-pulse">
@@ -129,7 +143,7 @@ export default function DetailProduct(){
                                 <div className="w-20 h-5 rounded-full bg-amber-100 gap-1 flex flex-col">
                                     <h5 className="text-xs text-yellow-600 text-center">{product.condition}</h5>
                                     <button className="mt-4">
-                                        <i className="fa-solid fa-heart text-red-600 transform:transform duration-300 hover:scale-115 hover:cursor-pointer"></i>
+                                        <i className="fa-solid fa-heart text-red-600 transform:transform duration-300 hover:scale-115 hover:cursor-pointer" onClick={() => favProduct(product.id)}></i>
                                     </button>
                                 </div>
                             </div>

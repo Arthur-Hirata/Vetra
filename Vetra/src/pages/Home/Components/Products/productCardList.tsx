@@ -1,5 +1,9 @@
 import Button from "../../../../Components/Button"
 import { useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { useShoppingLists } from "../../../../services/ShoppingListsContext"
+import { FavoriteProduct } from "../../../../services/ProductListApi"
+import ItemNotification from "../../../../Components/ItemNotification"
 
 export interface ProductCardItem {
     id: number
@@ -22,6 +26,27 @@ interface ProductcardListProps {
 
 export default function ProductcardList({ product }: ProductcardListProps) {
     const navigate = useNavigate()
+    const {shoppingList,refreshLists} = useShoppingLists()
+    const [notification, setNotification] = useState<{
+            success: boolean
+            message?: string
+    } | null>(null)
+
+    
+     async function favProduct(id:number){
+            try{
+                await FavoriteProduct(id)
+                await refreshLists()
+                setNotification({ success: true })
+            }
+            catch(error:unknown){
+                setNotification({
+                    success: false,
+                    message: error instanceof Error ? error.message : undefined,
+                })
+            }
+    }
+
     return(
         <div className="flex flex-col bg-white h-90 w-65 rounded-xl p-2 shadow-card transition-transform duration-300 hover:scale-105">
 
@@ -32,7 +57,7 @@ export default function ProductcardList({ product }: ProductcardListProps) {
                     className="w-full h-full object-contain rounded-md"
                 />
                 <button className="absolute top-2 right-2 bg-white rounded-full p-2">
-                    <i className="fa-solid fa-heart text-green"></i>
+                    <i className="fa-solid fa-heart text-green" onClick={() => favProduct(product.id)}></i>
                 </button>
             </div>
 
@@ -77,6 +102,14 @@ export default function ProductcardList({ product }: ProductcardListProps) {
                 </div>
             </div>
             <Button children="Ver detalhes" className="text-sm w-45 h-10 mt-4 justify ml-7" onClick={() =>  navigate(`/products/${product.id}`)}/>
+            {notification && (
+                <ItemNotification
+                    action="favorite"
+                    success={notification.success}
+                    message={notification.message}
+                    onClose={() => setNotification(null)}
+                    />
+            )}
         </div>
     )
 }
