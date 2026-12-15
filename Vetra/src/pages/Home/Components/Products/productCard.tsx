@@ -4,13 +4,14 @@ import { getProducts } from "../../../../services/ProductsApi"
 import { useEffect, useState } from "react"
 import { FavoriteProduct } from "../../../../services/ProductListApi"
 import ItemNotification from "../../../../Components/ItemNotification"
-
+import { useShoppingLists } from "../../../../services/ShoppingListsContext"
 
 
 interface ProductCardPropos {
     product_id :number
 }
 export default function ProductCard({product_id} :ProductCardPropos){
+    const {refreshLists} = useShoppingLists()
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
     const [notification, setNotification] = useState<{
@@ -31,6 +32,7 @@ export default function ProductCard({product_id} :ProductCardPropos){
     async function favProduct(id:number){
         try{
             await FavoriteProduct(id)
+            await refreshLists()
             setNotification({ success: true })
         }
         catch(error:unknown){

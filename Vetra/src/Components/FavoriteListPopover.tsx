@@ -1,27 +1,24 @@
-import { useCallback, useEffect, useState } from "react"
-import { getFavoriteList } from "../services/ProductListApi"
+import {  useState, useEffect} from "react"
 import { UnfavoriteProduct } from "../services/ProductListApi"
+import { useShoppingLists } from "../services/ShoppingListsContext"
 interface FavoriteCartPopoverProps {
     onClose: () => void
 }
 export default function FavoriteListPopover({ onClose }: FavoriteCartPopoverProps) {
-    const [items, setItens] = useState<any[]>([])
+    const {favoriteList, refreshLists} = useShoppingLists()
     const [busyProductId, setBusyProductId] = useState<number | null>(null)
 
-    const refreshItems = useCallback(async () => {
-        const updatedItems = await getFavoriteList()
-        setItens(updatedItems)
-    }, [])
-
     useEffect(() => {
-        void refreshItems().catch((error) => console.error("Erro ao carregar favoritos:", error))
-    }, [refreshItems])
+    void refreshLists().catch((error) => {
+        console.error("Erro ao carregar as listas:", error)
+    })
+    }, [refreshLists])
 
     async function unfavorite(productId: number) {
         setBusyProductId(productId)
         try {
             await UnfavoriteProduct(productId)
-            await refreshItems()
+            await refreshLists()
         } catch (error) {
             console.error("Erro ao remover produto dos favoritos:", error)
         } finally {
@@ -38,7 +35,7 @@ export default function FavoriteListPopover({ onClose }: FavoriteCartPopoverProp
             <header className="mb-3 flex items-center justify-between">
                 <div>
                     <h2 className="font-bold text-text">Lista de Favoritos</h2>
-                    <p className="text-xs text-text-secondary">{items.length} itens</p>
+                    <p className="text-xs text-text-secondary">{favoriteList.length} itens</p>
                 </div>
                 <button
                     type="button"
@@ -51,12 +48,12 @@ export default function FavoriteListPopover({ onClose }: FavoriteCartPopoverProp
             </header>
 
             <div className="max-h-72 space-y-4 overflow-y-auto">
-                {items.length === 0 && (
+                {favoriteList.length === 0 && (
                     <p className="py-6 text-center text-sm text-text-secondary">
                         Você ainda não tem produtos favoritos.
                     </p>
                 )}
-                {items.map((item) => (
+                {favoriteList.map((item) => (
                     <article key={item.product.id} className="flex items-center gap-3">
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-card-secondary text-xl text-green">
                             <img className="h-full w-full object-contain" src={item.product.image_url} alt={item.product.title} />
