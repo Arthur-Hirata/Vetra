@@ -8,7 +8,7 @@ export default function Products(){
                 <ProductCard product_id={1}/>
                 <ProductCard product_id={2}/>
                 <ProductCard product_id={1}/>
-                <ProductCard product_id={1}/>
+                <ProductCard product_id={2}/>
                 <ProductCard product_id={1}/>
             </div>
         </div>

@@ -11,7 +11,7 @@ interface ProductCardPropos {
     product_id :number
 }
 export default function ProductCard({product_id} :ProductCardPropos){
-    const {refreshLists} = useShoppingLists()
+    const {favoriteList, refreshLists} = useShoppingLists()
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
     const [notification, setNotification] = useState<{
@@ -29,6 +29,10 @@ export default function ProductCard({product_id} :ProductCardPropos){
 
     const navigate = useNavigate()
 
+
+    const isFavorited = favoriteList.some(
+        (item) => item.product.id === product_id
+    )
     async function favProduct(id:number){
         try{
             await FavoriteProduct(id)
@@ -81,8 +85,13 @@ export default function ProductCard({product_id} :ProductCardPropos){
                     alt={product.title}
                     className="w-full h-full object-contain rounded-md"
                 />
-                <button className="absolute top-2 right-2 bg-white rounded-full p-2">
-                    <i className="fa-solid fa-heart text-green transform:transform duration-300 hover:scale-115 hover:cursor-pointer" onClick={() => favProduct(product.id)}></i>
+                <button
+                        type="button"
+                        aria-label={isFavorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                        onClick={() => favProduct(product.id)}
+                        className="absolute top-2 right-1 rounded-full bg-white p-2"
+                >
+                <i className={`${isFavorited ? "fa-solid" : "fa-regular"} fa-heart text-error`}aria-hidden="true"/>
                 </button>
             </div>
 

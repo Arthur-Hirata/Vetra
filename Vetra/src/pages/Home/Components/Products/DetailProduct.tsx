@@ -11,7 +11,7 @@ import ItemNotification from "../../../../Components/ItemNotification"
 
 export default function DetailProduct(){
     const navigate = useNavigate()
-    const {refreshLists} = useShoppingLists()
+    const {favoriteList,shoppingList,refreshLists} = useShoppingLists()
     const {id} = useParams<{id:string}>()
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
@@ -19,6 +19,13 @@ export default function DetailProduct(){
         success: boolean
         message?: string
     } | null>(null)
+    const productId = Number(id)
+    const isFavorited = favoriteList.some(
+        (item) => item.product.id === productId
+    )
+    const isInShoppingList = shoppingList.some(
+        (item) => item.product.id === productId
+    )
 
 
     useEffect(()=> {
@@ -143,14 +150,22 @@ export default function DetailProduct(){
                                 <div className="w-20 h-5 rounded-full bg-amber-100 gap-1 flex flex-col">
                                     <h5 className="text-xs text-yellow-600 text-center">{product.condition}</h5>
                                     <button className="mt-4">
-                                        <i className="fa-solid fa-heart text-red-600 transform:transform duration-300 hover:scale-115 hover:cursor-pointer" onClick={() => favProduct(product.id)}></i>
+                                        <i className={`${isFavorited ? "fa-solid" : "fa-regular"} fa-heart text-error`} onClick={() => favProduct(product.id)} aria-hidden="true"/>
                                     </button>
                                 </div>
                             </div>
                             <p className="text-5xl text-green font-semibold">R$ {product.price.toFixed(2).replace(".", ",")}</p>
                             <hr className="w-120 self-center border-text-secondary" />
                             <p>{product.subtitle}</p>
-                            <Button children={" Adicionar ao carrinho 🛒"} className="w-70 h-15 self-center mt-4" onClick={()=> addCart(product.id)} />
+                            <Button 
+                                children={
+                                    isInShoppingList
+                                     ? <><i className="fas fa-check" aria-hidden="true" /> No carrinho</>
+                                    : <>Adicionar ao carrinho <i className="fa-solid fa-cart-shopping" aria-hidden="true" /></>
+                                }
+                                className={"w-70 h-15 self-center mt-4"}
+                                disabled={isInShoppingList}
+                                onClick={()=> addCart(product.id)} />
                         </div>
                     </div>
                 </div>
