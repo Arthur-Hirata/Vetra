@@ -1,24 +1,24 @@
-import { useCallback, useEffect, useState } from "react"
-import {deleteListProduct,getShopList, UpdateQuanitty,} from "../services/ProductListApi"
+import {  useEffect, useState } from "react"
+import {deleteListProduct,UpdateQuanitty,} from "../services/ProductListApi"
+import { useShoppingLists } from "../services/ShoppingListsContext"
+
+
 interface ShoppingCartPopoverProps {
     onClose: () => void
 }
 
 
 export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProps) {
-    const [items, setItens] = useState<any[]>([])
+    const {shoppingList, refreshLists} = useShoppingLists()
     const [busyProductId, setBusyProductId] = useState<number | null>(null)
 
-    const refreshItems = useCallback(async () => {
-        const updatedItems = await getShopList()
-        setItens(updatedItems)
-    }, [])
-
     useEffect(() => {
-        void refreshItems().catch((error) => console.error("Erro ao carregar carrinho:", error))
-    }, [refreshItems])
+    void refreshLists().catch((error) => {
+        console.error("Erro ao carregar as listas:", error)
+    })
+    }, [refreshLists])
 
-    const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+    const total = shoppingList.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
 
     async function changeQuantity(productId: number, currentQuantity: number, change: number) {
         setBusyProductId(productId)
@@ -29,7 +29,7 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
             } else {
                 await UpdateQuanitty(productId, nextQuantity)
             }
-            await refreshItems()
+            await refreshLists()
         } catch (error) {
             console.error("Erro ao atualizar quantidade do carrinho:", error)
         } finally {
@@ -46,7 +46,7 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
             <header className="mb-3 flex items-center justify-between">
                 <div>
                     <h2 className="font-bold text-text">Meu carrinho</h2>
-                    <p className="text-xs text-text-secondary">{items.length} itens</p>
+                    <p className="text-xs text-text-secondary">{shoppingList.length} itens</p>
                 </div>
                 <button
                     type="button"
@@ -59,12 +59,12 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
             </header>
 
             <div className="max-h-72 space-y-3 overflow-y-auto">
-                {items.length === 0 && (
+                {shoppingList.length === 0 && (
                     <p className="py-6 text-center text-sm text-text-secondary">
                         Seu carrinho está vazio.
                     </p>
                 )}
-                {items.map((item) => (
+                {shoppingList.map((item) => (
                     <article key={item.product.id} className="flex items-center gap-3">
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-card-secondary text-xl text-green">
                             <img className="h-full w-full object-contain" src={item.product.image_url} alt={item.product.title} />

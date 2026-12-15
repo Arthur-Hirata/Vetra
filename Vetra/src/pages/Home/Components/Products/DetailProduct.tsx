@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { getDetailProduct } from "../../../../services/ProductsApi"
 import { AddProduct } from "../../../../services/ProductListApi"
+import { categories } from "../../../../data/categories"
+import { useShoppingLists } from "../../../../services/ShoppingListsContext"
 import Button from "../../../../Components/Button"
 import ItemNotification from "../../../../Components/ItemNotification"
-import { categories } from "../../../../data/categories"
 
 export default function DetailProduct(){
     const navigate = useNavigate()
+    const {refreshLists} = useShoppingLists()
     const {id} = useParams<{id:string}>()
     const [product, setProduct] = useState<any>(null)
     const [loading, setLoading] = useState(true)
@@ -28,6 +30,7 @@ export default function DetailProduct(){
     async function addCart(id:number){
         try{
             await AddProduct(id)
+            await refreshLists()
             setNotification({ success: true })
         }
         catch(error:unknown){
@@ -123,8 +126,11 @@ export default function DetailProduct(){
                         <div className="flex flex-col gap-6 mt-3">
                             <div className="w-120 flex items-center justify-between">
                                 <p className="text-4xl font-bold">{product.title}</p>
-                                <div className="w-20 h-5 rounded-full bg-amber-100">
+                                <div className="w-20 h-5 rounded-full bg-amber-100 gap-1 flex flex-col">
                                     <h5 className="text-xs text-yellow-600 text-center">{product.condition}</h5>
+                                    <button className="mt-4">
+                                        <i className="fa-solid fa-heart text-red-600 transform:transform duration-300 hover:scale-115 hover:cursor-pointer"></i>
+                                    </button>
                                 </div>
                             </div>
                             <p className="text-5xl text-green font-semibold">R$ {product.price.toFixed(2).replace(".", ",")}</p>
