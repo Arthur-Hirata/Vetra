@@ -1,16 +1,53 @@
 import { useNavigate } from "react-router-dom"
+import { useState } from "react"
+import Steps from "./Components/Steps"
+import BasicInfo from "./Components/BasicInfo"
+
 
 export default function AnnounceProduct(){
     const navigate = useNavigate()
+    const [currentStep, setCurrentStep] = useState(1)
     return (
-        <div className="flex flex-col mb-30 ml-20">
+        <div className="flex flex-col mx-4 sm:mx-8 lg:mx-20 mb-56">
             <div className="flex flex-row gap-10 mt-4 items-center">
                 <i className="fas fa-house trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer text-green text-2xl" onClick={() =>navigate("/")}></i>
                 <p>{'>'}</p>
-                <p className="trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer" >Anunciar Produtos</p>
+                <p className="trasnform:transition duration-300 hover:scale-105 hover:cursor-pointer" >Anunciar Produtos </p>
             </div>
+            <section className="relative mt-8 overflow-hidden rounded-2xl bg-card-secondary px-6 py-8 sm:px-9 sm:py-10">
+                <div className="relative z-10 max-w-2xl">
+                    <div className="flex flex-row items-center gap-10">
+                        <div className="h-20 w-20 bg-greenBg flex items-center justify-center rounded-md">
+                            <i className="fa-solid fa-bullhorn text-3xl text-green"></i>
+                        </div>
+                        <div>
+                        <h1 className="mt-2 text-3xl font-bold text-text sm:text-4xl">
+                            Anunciar Produto
+                        </h1>
+                        <p className="mt-3 max-w-lg text-text-secondary">
+                            Venda o que não usa mais e encontre novos compradores!
+                        </p>
+                        </div>
+                    </div>
+                </div>
+                <div aria-hidden="true" className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-secondary/30" />
+                <div aria-hidden="true" className="absolute -bottom-24 right-32 h-48 w-48 rounded-full bg-green/10" />
+            </section>
+            <div>
+                <Steps currentStep={currentStep}/>
+            </div>
+            <div className="bg-white border border-border rounded-2xl p-6">
 
-            
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2">
+                        {currentStep === 1 && <BasicInfo/>}
+                       
+
+                    </div>
+                    <div className="bg-card-secondary rounded-2xl p-5 h-fit">
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }
