@@ -1,10 +1,26 @@
 import { useNavigate } from "react-router-dom"
 import { useState } from "react"
 import Steps from "./Components/Steps"
-import BasicInfo from "./Components/BasicInfo"
+import BasicInfo, {type ProductForm} from "./Components/BasicInfo"
+
 
 
 export default function AnnounceProduct(){
+    const [form, setForm] = useState<ProductForm>({
+        image_url: "",
+        title: "",
+        category_id: "",
+        condition: "",
+        price: "",
+        shortDesc : "",
+        detail: ""
+    })
+    
+    function updateField(field: keyof ProductForm, value: string) {
+        setForm(previous => ({ ...previous, [field]: value }))
+    }    
+
+
     const navigate = useNavigate()
     const [currentStep, setCurrentStep] = useState(1)
     return (
@@ -41,7 +57,7 @@ export default function AnnounceProduct(){
                     <div className="bg-white border border-border rounded-2xl p-6">
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             <div className="lg:col-span-2">
-                                    <BasicInfo />
+                                    <BasicInfo data={form} onChange={updateField}/>
                             </div>
                             <div className="bg-card-secondary rounded-2xl p-5 h-fit">
                                 card teste
