@@ -1,6 +1,6 @@
 import AnnouceInput from "./AnnouceInput"
 import ButtonSteps from "./ButtonSteps"
-
+import { categories } from "../../../data/categories"
 export type ProductForm ={
     image_url: string
     title: string
@@ -51,10 +51,9 @@ export default function BasicInfo({data, onChange} : BasicInfoProps){
                     </div>
                     <select className="w-full h-11 px-4 bg-white border border-border rounded-lg text-sm text-text outline-none cursor-pointer transition-all duration-200 focus:border-green focus:ring-2 focus:ring-green/10">
                         <option value="">Selecione uma categoria</option>
-                        <option value="electronics">Eletrônicos</option>
-                        <option value="electronics">Moda e vestuário</option>
-                        <option value="electronics">Esporte e Lazer</option>
-                        <option value="electronics">Casa e decoração</option>
+                        {categories.map((category) => (
+                            <option value={category.id}>{category.name}</option>
+                        ))}
                     </select>
                 </div>
                 <div className="flex flex-col gap-4">
