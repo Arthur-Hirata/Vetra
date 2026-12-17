@@ -36,17 +36,20 @@ export default function AnnounceProduct(){
             <div>
                 <Steps currentStep={currentStep}/>
             </div>
-            <div className="bg-white border border-border rounded-2xl p-6">
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2">
-                        {currentStep === 1 && <BasicInfo/>}
-                       
-
+            <div>
+                {currentStep === 1 && (
+                    <div className="bg-white border border-border rounded-2xl p-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div className="lg:col-span-2">
+                                    <BasicInfo />
+                            </div>
+                            <div className="bg-card-secondary rounded-2xl p-5 h-fit">
+                                card teste
+                            </div>
+                        </div>
                     </div>
-                    <div className="bg-card-secondary rounded-2xl p-5 h-fit">
-                    </div>
-                </div>
+                )}
+
             </div>
         </div>
     )
