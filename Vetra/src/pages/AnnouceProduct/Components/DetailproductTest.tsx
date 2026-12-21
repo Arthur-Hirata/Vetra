@@ -27,7 +27,7 @@ export default function DetailproductTest({ data }: DetailproductTestProps) {
 
                 <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_17.5rem]">
                     <div className="flex flex-col gap-8 md:flex-row">
-                        <div className="aspect-[5/4] w-full rounded-md bg-gray-200 md:max-w-[600px]" />
+                        <div className="aspect-5/4 w-full rounded-md bg-gray-200 md:max-w-150" />
 
                         <div className="flex min-w-0 flex-1 flex-col gap-6">
                             <div className="h-7 w-32 rounded-full bg-gray-200" />
@@ -77,7 +77,7 @@ export default function DetailproductTest({ data }: DetailproductTestProps) {
 
             <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_17.5rem]">
                 <div className="flex flex-col gap-8 md:flex-row">
-                    <div className="flex aspect-[5/4] w-full items-center justify-center rounded-md bg-white p-4 md:max-w-[600px]">
+                    <div className="flex aspect-5/4 w-full items-center justify-center rounded-md bg-white p-4 md:max-w-150">
                         {data.image_url ? (
                             <img
                                 className="max-h-full max-w-full object-contain"
@@ -95,7 +95,7 @@ export default function DetailproductTest({ data }: DetailproductTestProps) {
                         </div>
 
                         <div className="flex items-start justify-between gap-4">
-                            <h1 className="break-words text-3xl font-bold">
+                            <h1 className="wrap-break-word text-3xl font-bold">
                                 {data.title || "Título do produto"}
                             </h1>
                             <div className={`shrink-0 rounded-full px-3 py-1 text-xs ${

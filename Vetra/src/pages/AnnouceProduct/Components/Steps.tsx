@@ -22,7 +22,6 @@ export default function Steps({currentStep}: StepsProps){
                         key={step}
                         className="flex items-center flex-1 last:flex-none"
                     >
-                        {/* Etapa */}
                         <div className="flex items-center gap-3 shrink-0">
                             <div
                                 className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm transition-colors
@@ -44,8 +43,6 @@ export default function Steps({currentStep}: StepsProps){
                                 {step}
                             </span>
                         </div>
-
-                        {/* Linha entre as etapas */}
                         {index !== steps.length - 1 && (
                             <div className="flex-1 h-px bg-border mx-4 min-w-5"></div>
                         )}

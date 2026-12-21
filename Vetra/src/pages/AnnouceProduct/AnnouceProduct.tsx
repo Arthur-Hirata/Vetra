@@ -5,7 +5,7 @@ import BasicInfo, {type ProductForm} from "./Components/BasicInfo"
 import AnnouceTestCard from "./Components/AnnouceTestCard"
 import Detailinfo from "./Components/Detailinfo"
 import DetailproductTest from "./Components/DetailproductTest"
-
+import PublishProduct from "./Components/PublishProduct"
 
 export default function AnnounceProduct(){
     const [form, setForm] = useState<ProductForm>({
@@ -78,6 +78,11 @@ export default function AnnounceProduct(){
                             />
                         </div>
                         <DetailproductTest data={form} />
+                    </div>
+                )}
+                {currentStep === 3 && (
+                    <div className="bg-white border border-border rounded-2xl p-6">
+                        <PublishProduct data={form}  onFirstStep={() => setCurrentStep(step => step -2)}  onSecondStep={() => setCurrentStep(step => step -1)}   />
                     </div>
                 )}
             </div>
