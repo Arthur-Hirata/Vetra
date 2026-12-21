@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom"
 import { useState } from "react"
 import Steps from "./Components/Steps"
 import BasicInfo, {type ProductForm} from "./Components/BasicInfo"
-
+import AnnouceTestCard from "./Components/AnnouceTestCard"
 
 
 export default function AnnounceProduct(){
@@ -57,10 +57,10 @@ export default function AnnounceProduct(){
                     <div className="bg-white border border-border rounded-2xl p-6">
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             <div className="lg:col-span-2">
-                                    <BasicInfo data={form} onChange={updateField}/>
+                                    <BasicInfo data={form} onChange={updateField} onNextStep={() => setCurrentStep(step => step +1)}/>
                             </div>
-                            <div className="bg-card-secondary rounded-2xl p-5 h-fit">
-                                card teste
+                            <div className="bg-card-secondary rounded-2xl p-5 h-full flex items-center justify-center ">
+                                    < AnnouceTestCard data={form}/>
                             </div>
                         </div>
                     </div>

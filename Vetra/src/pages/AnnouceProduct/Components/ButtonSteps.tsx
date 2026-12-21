@@ -1,7 +1,8 @@
 interface ButtonPros{
     children:string
+    onClick: () => void
 }
-export default function ButtonSteps({children} : ButtonPros){
+export default function ButtonSteps({children, onClick} : ButtonPros){
     return <div>
         <button type="button"
             className="
@@ -14,7 +15,9 @@ export default function ButtonSteps({children} : ButtonPros){
             transition-all duration-200
             hover:bg-[#CBE5DC]
             active:scale-[0.99]
-            ">
+            "
+            onClick={onClick}
+            >
              <span>{children}</span>
 
             <i className="fa-solid fa-arrow-right"></i>
