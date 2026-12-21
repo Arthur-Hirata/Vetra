@@ -3,6 +3,8 @@ import { useState } from "react"
 import Steps from "./Components/Steps"
 import BasicInfo, {type ProductForm} from "./Components/BasicInfo"
 import AnnouceTestCard from "./Components/AnnouceTestCard"
+import Detailinfo from "./Components/Detailinfo"
+import DetailproductTest from "./Components/DetailproductTest"
 
 
 export default function AnnounceProduct(){
@@ -65,7 +67,19 @@ export default function AnnounceProduct(){
                         </div>
                     </div>
                 )}
-
+                {currentStep === 2 && (
+                    <div className="flex flex-col gap-10">
+                        <div className="bg-white border border-border rounded-2xl p-6">
+                            <Detailinfo
+                                data={form}
+                                onChange={updateField}
+                                onNextStep={() => setCurrentStep(step => step + 1)}
+                                onPreviousStep={() => setCurrentStep(step => step - 1)}
+                            />
+                        </div>
+                        <DetailproductTest data={form} />
+                    </div>
+                )}
             </div>
         </div>
     )

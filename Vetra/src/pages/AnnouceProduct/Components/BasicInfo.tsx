@@ -40,6 +40,7 @@ export default function BasicInfo({data, onChange, onNextStep} : BasicInfoProps)
             return
         }
         setShowRequiredFieldsNotification(false)
+        onNextStep()
         return
     }
     
