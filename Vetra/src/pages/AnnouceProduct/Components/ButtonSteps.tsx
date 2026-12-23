@@ -1,8 +1,9 @@
 interface ButtonPros{
     children:string
     onClick: () => void
+    disabled?:boolean
 }
-export default function ButtonSteps({children, onClick} : ButtonPros){
+export default function ButtonSteps({children, onClick, disabled = false} : ButtonPros){
     return <div>
         <button type="button"
             className="
@@ -17,6 +18,7 @@ export default function ButtonSteps({children, onClick} : ButtonPros){
             active:scale-[0.99]
             "
             onClick={onClick}
+            disabled={disabled}
             >
              <span>{children}</span>
 

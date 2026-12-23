@@ -36,13 +36,16 @@ export default function RedirectNotification({
                 <p className="mt-1 text-sm leading-5 text-text-secondary">
                     {content}
                 </p>
-                <button
-                    type="button"
-                    onClick={() => navigate(to)}
+                <div className="flex justify-center -ml-14">
+                    <button
+                        type="button"
+                        onClick={() => navigate(to)}
                     className="mt-4 rounded-lg bg-error px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-error/40"
-                >
+                    >
                     {buttonText}
-                </button>
+                    </button>
+
+                </div>
             </div>
         </div>,
         document.body,

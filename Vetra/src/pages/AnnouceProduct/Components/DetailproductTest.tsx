@@ -3,9 +3,11 @@ import { categories } from "../../../data/categories"
 
 interface DetailproductTestProps {
     data: ProductForm
+    name:string
+    address:string
 }
 
-export default function DetailproductTest({ data }: DetailproductTestProps) {
+export default function DetailproductTest({ data, address, name }: DetailproductTestProps) {
     const isEmpty = !data.image_url
         && !data.title
         && !data.category_id
@@ -133,14 +135,14 @@ export default function DetailproductTest({ data }: DetailproductTestProps) {
                             <i className="fa-solid fa-user text-2xl text-green" aria-hidden="true" />
                         </div>
                         <div>
-                            <p className="text-xl font-semibold">Seu anúncio</p>
+                            <p className="text-xl font-semibold">{name}</p>
                             <p className="text-text-secondary">Prévia do vendedor</p>
                         </div>
                     </div>
                     <hr className="mt-6 border-text-secondary" />
                     <div className="mt-5 flex items-center gap-3">
                         <i className="fa-solid fa-location-dot text-xl font-bold text-green" aria-hidden="true" />
-                        <p className="text-text-secondary">Seu endereço aparecerá aqui</p>
+                        <p className="text-text-secondary">{address}</p>
                     </div>
                     <button
                         type="button"

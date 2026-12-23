@@ -20,6 +20,7 @@ type BasicInfoProps = {
     data: ProductForm
     onChange: (field: keyof ProductForm, value: string) => void
     onNextStep: () => void
+    disable : boolean
 }
 const requiredFields = [
     "image_url",
@@ -29,7 +30,7 @@ const requiredFields = [
     "price"
 ] as const
 
-export default function BasicInfo({data, onChange, onNextStep} : BasicInfoProps){
+export default function BasicInfo({data, onChange, onNextStep, disable} : BasicInfoProps){
     const [showRequiredFalse, setShowRequiredFieldsNotification] = useState(false)
     const isComplete = requiredFields.every(
         field => data[field].trim() != ""
@@ -107,7 +108,7 @@ export default function BasicInfo({data, onChange, onNextStep} : BasicInfoProps)
                     <AnnouceInput placeholder="Ex: 129,99" value={data.price} onChange={value => onChange("price", value)} type="number"/>
                 </div>
                 <div className="flex itens-center justify-center">
-                    <ButtonSteps   onClick={handelNextStep} children={"Próximo passo: Detalhes do produto"} />
+                    <ButtonSteps   onClick={handelNextStep} children={"Próximo passo: Detalhes do produto"} disabled={disable}/>
                 </div>
             </div>
             {showRequiredFalse && (

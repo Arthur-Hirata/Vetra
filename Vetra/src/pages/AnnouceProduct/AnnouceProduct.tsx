@@ -18,11 +18,15 @@ type Notice = {
 
 export default function AnnounceProduct(){
     const [notice, setNotice] = useState< Notice | null>(null)
+    const [canAnnouce,setCanAnnouce] = useState(false)
+    const [address, setAddress] = useState("")
+    const [name, setName] = useState("")
     async function validAnnouce() {
         try{
             const data = await validateAnnouce()
-            const address = data.address
-            const name = data.name
+            setAddress(data.address)
+            setName(data.name)
+            setCanAnnouce(true)
         }
         catch(error:unknown){
         const message = error instanceof Error
@@ -50,7 +54,6 @@ export default function AnnounceProduct(){
                     to: "/",
                 })
             }
-            console.log(message)
             }
         }
 
@@ -112,7 +115,7 @@ export default function AnnounceProduct(){
                     <div className="bg-white border border-border rounded-2xl p-6">
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             <div className="lg:col-span-2">
-                                    <BasicInfo data={form} onChange={updateField} onNextStep={() => setCurrentStep(step => step +1)}/>
+                                    <BasicInfo data={form} onChange={updateField} onNextStep={() => setCurrentStep(step => step +1)} disable={!canAnnouce}/>
                             </div>
                             <div className="bg-card-secondary rounded-2xl p-5 h-full flex items-center justify-center ">
                                     < AnnouceTestCard data={form}/>
@@ -130,7 +133,7 @@ export default function AnnounceProduct(){
                                 onPreviousStep={() => setCurrentStep(step => step - 1)}
                             />
                         </div>
-                        <DetailproductTest data={form} />
+                        <DetailproductTest data={form} address={address} name={name}/>
                     </div>
                 )}
                 {currentStep === 3 && (
