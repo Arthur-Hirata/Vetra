@@ -19,7 +19,6 @@ export default function AddInfo({ profile, onProfileUpdated }: AddInfoProfilePro
     const [cpfError, setCPFerror] = useState("")
     const [avatar_url, setAvatar_url] = useState(profile.avatar_url ?? "")
     const regexCPF = /^(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})$/
-    console.log(profile)
     function HandleUpdate(){
         if (CPF){
             if (!regexCPF.test(CPF)){

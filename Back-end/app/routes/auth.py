@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Response, Request, HTTPException
+from fastapi import APIRouter, Response, Request, HTTPException, Depends
 from fastapi.responses import JSONResponse
 from app.config import SECRET_KEY
 from app.database import supabase
@@ -8,7 +8,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta, timezone
 import jwt
 from typing import Optional
-from functools import wraps
 from postgrest.exceptions import APIError
 router = APIRouter()
 
@@ -312,3 +311,27 @@ async def excludeUser(request:Request):
     )
     response.delete_cookie("access_token")
     return response
+
+@router.get("/validateAnnouce")
+async def validateAnnouce(user:dict = Depends(getCurrentUser)):
+    user_id = user['sub']
+
+    result = (
+        supabase.table("users")
+        .select("CPF, address")
+        .eq("id", user_id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    profile = result.data[0]
+    cpf = profile.get("CPF")
+    address = profile.get("address")
+
+    if not cpf or not cpf.strip() or not address or not address.strip():
+        raise HTTPException(
+            status_code=403,
+            detail="Informe seu CPF e endereço antes de anunciar"
+    )
+    return {"address":address}

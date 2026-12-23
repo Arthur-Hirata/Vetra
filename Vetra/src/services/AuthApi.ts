@@ -124,3 +124,17 @@ export async function updateUser(name:string, address: string, CPF:string, avata
     }
     return data
 }
+export async function validateAnnouce(){
+    const response = await fetch(`${API_URL}/`, {
+        method : "GET",
+        credentials : "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    const data = await response.json()
+    if (!response.ok){
+        throw new Error (data.message || "Erro ao validar permissão de anúncio")
+    }
+    return data
+}
