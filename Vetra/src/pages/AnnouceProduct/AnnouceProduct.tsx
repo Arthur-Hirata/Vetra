@@ -1,13 +1,64 @@
-import { useNavigate } from "react-router-dom"
-import { useState } from "react"
-import Steps from "./Components/Steps"
+import RedirectNotification from "../../Components/RedirectNotification"
 import BasicInfo, {type ProductForm} from "./Components/BasicInfo"
-import AnnouceTestCard from "./Components/AnnouceTestCard"
-import Detailinfo from "./Components/Detailinfo"
 import DetailproductTest from "./Components/DetailproductTest"
+import AnnouceTestCard from "./Components/AnnouceTestCard"
 import PublishProduct from "./Components/PublishProduct"
+import { validateAnnouce } from "../../services/AuthApi"
+import Detailinfo from "./Components/Detailinfo"
+import { useNavigate } from "react-router-dom"
+import Steps from "./Components/Steps"
+import { useEffect, useState } from "react"
+
+type Notice = {
+    title:string
+    content:string
+    buttonText:string
+    to:string
+}
 
 export default function AnnounceProduct(){
+    const [notice, setNotice] = useState< Notice | null>(null)
+    async function validAnnouce() {
+        try{
+            const data = await validateAnnouce()
+            const address = data.address
+            const name = data.name
+        }
+        catch(error:unknown){
+        const message = error instanceof Error
+                ?error.message
+                : "Ocorreu um erro inesperado"
+                if (message === "Token ausente" || message === "Sessão expirada") {
+                setNotice({
+                    title: "Entre na sua conta",
+                    content: "Você precisa fazer login para anunciar.",
+                    buttonText: "Ir para o login",
+                    to: "/login",
+                })
+            } else if (message === "Informe seu CPF e endereço antes de anunciar") {
+                setNotice({
+                    title: "Complete seu perfil",
+                    content: message,
+                    buttonText: "Ir para o perfil",
+                    to: "/profile",
+                })
+            } else {
+                setNotice({
+                    title: "Não foi possível continuar",
+                    content: message,
+                    buttonText: "Voltar ao início",
+                    to: "/",
+                })
+            }
+            console.log(message)
+            }
+        }
+
+
+        useEffect(() => {
+            void validAnnouce()
+        }, [])
+
     const [form, setForm] = useState<ProductForm>({
         image_url: "",
         title: "",
@@ -22,6 +73,8 @@ export default function AnnounceProduct(){
         setForm(previous => ({ ...previous, [field]: value }))
     }    
 
+
+    
 
     const navigate = useNavigate()
     const [currentStep, setCurrentStep] = useState(1)
@@ -86,6 +139,14 @@ export default function AnnounceProduct(){
                     </div>
                 )}
             </div>
+            {notice && (
+                <RedirectNotification 
+                title={notice.title}
+                buttonText={notice.buttonText}
+                content={notice.content}
+                to={notice.to}
+                />
+            )}
         </div>
     )
 }

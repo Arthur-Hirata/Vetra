@@ -315,7 +315,7 @@ async def excludeUser(request:Request):
 @router.get("/validateAnnouce")
 async def validateAnnouce(user:dict = Depends(getCurrentUser)):
     user_id = user['sub']
-
+    user_name = user['name']
     result = (
         supabase.table("users")
         .select("CPF, address")
@@ -334,4 +334,4 @@ async def validateAnnouce(user:dict = Depends(getCurrentUser)):
             status_code=403,
             detail="Informe seu CPF e endereço antes de anunciar"
     )
-    return {"address":address}
+    return {"address":address, "name" : user_name}
