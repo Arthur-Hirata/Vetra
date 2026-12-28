@@ -19,6 +19,7 @@ export default function Toast({title, content, buttonText, onButtonClick}: Toast
                 </div>
 
                 <button
+                
                     type="button"
                     onClick={onButtonClick}
                     className="min-w-32 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-hover focus:outline-none focus:ring-2 focus:ring-primary/30"

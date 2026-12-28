@@ -3,6 +3,7 @@ import { postItem } from "../../../services/ProductsApi"
 import { categories } from "../../../data/categories"
 import type { ProductForm } from "./BasicInfo"
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 
 interface PublishProductProps{
     data : ProductForm
@@ -12,6 +13,7 @@ interface PublishProductProps{
 
 
 export default function PublishProduct({data, onFirstStep, onSecondStep}: PublishProductProps){
+    const navigate = useNavigate()
     const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
     const category = categories.find(
         item => item.id === Number(data.category_id)
@@ -27,9 +29,11 @@ export default function PublishProduct({data, onFirstStep, onSecondStep}: Publis
                 condition: data.condition,
                 price: Number(data.price),
                 category_id: Number(data.category_id),
+                quantity : Number(data.quantity)
             }
             await postItem(payload)
             setIsConfirmationOpen(false)
+            navigate("/", { state: { productPublished: true } })
         }
         catch (error) {
             setIsConfirmationOpen(false)

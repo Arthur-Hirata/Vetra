@@ -69,7 +69,8 @@ export default function AnnounceProduct(){
         condition: "",
         price: "",
         shortDesc : "",
-        detail: ""
+        detail: "",
+        quantity : ""
     })
     
     function updateField(field: keyof ProductForm, value: string) {

@@ -12,6 +12,7 @@ class baseItem(BaseModel):
     subTitle:str
     description:str
     condition :str
+    quantity:int
     price:float
     category_id : int
 
@@ -214,7 +215,7 @@ def postItem(item:baseItem, user:dict = Depends(getCurrentUser),):
                 "title" : item.title,
                 "subtitle":item.subTitle,
                 "description": item.description,
-                "quantity": 1,
+                "quantity": item.quantity,
                 "price" : item.price,
                 "condition": item.condition,
                 "seller_id": user['sub'],

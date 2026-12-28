@@ -81,6 +81,7 @@ export async  function postItem(item: {
     subTitle:string
     description:string
     condition:string
+    quantity: number
     price:number
     category_id : number
 }){
