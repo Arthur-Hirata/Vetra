@@ -7,8 +7,10 @@ import { getCurrentUser } from "../services/AuthApi"
 import { Logout } from "../services/AuthApi"
 import ShoppingCartPopover from "./ShoppingCartePopover"
 import FavoriteListPopover from "./FavoriteListPopover"
+import { useShoppingLists } from "../services/ShoppingListsContext"
 function Navbar(){
     const navigate = useNavigate()
+    const {refreshLists} = useShoppingLists()
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
     const [cartOpen, setCartOpen] = useState(false)
@@ -20,17 +22,23 @@ function Navbar(){
 
 
     const validateSession = useCallback(async () => {
+        let data
         try{
-            const data = await getCurrentUser()
-            setUsername(data.user["name"])
-            setAvatarUrl(data.user['user_avatar'])
-            setIsAuthenticated(true)
+            data = await getCurrentUser()
         }catch{
             setUsername("")
             setIsAuthenticated(false)
         }
-
-    }, [])
+        setUsername(data.user["name"])
+        setAvatarUrl(data.user['user_avatar'])
+        setIsAuthenticated(true)
+        try {
+            await refreshLists()
+        }
+        catch (error){
+            console.error("Erro ao carregar listas:", error)
+        }
+    }, [refreshLists])
     useEffect(()=>{
         const timeoutId = window.setTimeout(() => {
             void validateSession()

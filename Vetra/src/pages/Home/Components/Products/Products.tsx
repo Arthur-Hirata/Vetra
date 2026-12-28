@@ -7,7 +7,7 @@ export default function Products(){
             <div className="flex flex-row mt-10 mb-10 gap-7 self-center">
                 <ProductCard product_id={1}/>
                 <ProductCard product_id={2}/>
-                <ProductCard product_id={1}/>
+                <ProductCard product_id={3}/>
                 <ProductCard product_id={2}/>
                 <ProductCard product_id={1}/>
             </div>
