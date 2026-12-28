@@ -1,13 +1,15 @@
 const API_URL = "http://localhost:8000"
-class ApiError extends Error{
+export class ApiError extends Error{
     data:{
         wait_time?:number
         message?: string
         detail?: string
     }
-    constructor(message:string, data : {wait_time?: number; message?: string; detail?: string}){
+    status?: number
+    constructor(message:string, data : {wait_time?: number; message?: string; detail?: string}, status?: number){
         super(message)
         this.data = data
+        this.status = status
     }
 }
 
@@ -101,7 +103,8 @@ export async function  UpdateQuanitty(id:number,quantity:number) {
     if (!response.ok){
         throw new ApiError(
             data.mensagem || data.message || data.detail || "Erro ao mudar quantidade",
-            data
+            data,
+            response.status
         )
     }
     return data

@@ -4,16 +4,17 @@ interface NotificationProps {
     content: string
     buttonText: string
     variant?: "sucess" | "error"
+    position?: "top" | "bottom"
     onButtonClick?: () => void
 }
 
-export default function Notification({title, content, buttonText,variant, onButtonClick}: NotificationProps) {
+export default function Notification({title, content, buttonText, variant, position = "bottom", onButtonClick}: NotificationProps) {
     const isError = variant == "error"
     return (
        <div
             role={isError ? "alert" : "status"}
             aria-live={isError ? "assertive" : "polite"}
-            className={`fixed bottom-6 right-6 z-50 flex w-[min(380px,calc(100vw-3rem))] items-start gap-4 rounded-2xl border p-4 shadow-card ${
+            className={`fixed ${position === "top" ? "top-6" : "bottom-6"} right-6 z-50 flex w-[min(380px,calc(100vw-3rem))] items-start gap-4 rounded-2xl border p-4 shadow-card ${
                 isError
                     ? "border-error/20 bg-red-50"
                     : "border-sucess/20 bg-greenBg"

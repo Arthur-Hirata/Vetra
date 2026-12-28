@@ -77,7 +77,7 @@ export default function ProductcardList({ product }: ProductcardListProps) {
                     {product.category}
                 </h5>
                 
-                <div className={product.condition == "Novo" ? "w-20 h-4 rounded-full bg-greenBg" : "w-20 h-4 rounded-full bg-amber-100"}>
+                <div className={product.condition == "Novo" ? "w-20 h-4 rounded-full bg-greenBg ml-10" : "w-20 h-4 rounded-full bg-amber-100 ml-10"}>
                     <h5 className={product.condition == "Novo" ? "text-xs text-green text-center":"text-xs text-yellow-600 text-center"}>{product.condition}</h5>
                 </div>
                 </div>

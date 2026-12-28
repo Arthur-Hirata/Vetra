@@ -1,5 +1,6 @@
 import {  useEffect, useState } from "react"
-import {deleteListProduct,UpdateQuanitty,} from "../services/ProductListApi"
+import Notification from "./Notification"
+import { ApiError, deleteListProduct, UpdateQuanitty } from "../services/ProductListApi"
 import { useShoppingLists } from "../services/ShoppingListsContext"
 
 
@@ -11,6 +12,10 @@ interface ShoppingCartPopoverProps {
 export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProps) {
     const {shoppingList, refreshLists} = useShoppingLists()
     const [busyProductId, setBusyProductId] = useState<number | null>(null)
+    const [quantityError, setQuantityError] = useState<{
+        title: string
+        content: string
+    } | null>(null)
 
     useEffect(() => {
     void refreshLists().catch((error) => {
@@ -30,8 +35,23 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
                 await UpdateQuanitty(productId, nextQuantity)
             }
             await refreshLists()
+            setQuantityError(null)
         } catch (error) {
             console.error("Erro ao atualizar quantidade do carrinho:", error)
+            if (error instanceof ApiError && error.status === 400) {
+                const unit = currentQuantity === 1 ? "unidade" : "unidades"
+                setQuantityError({
+                    title: "Estoque insuficiente",
+                    content: `Não foi possível adicionar mais itens. Você já selecionou a quantidade disponível: ${currentQuantity} ${unit}.`,
+                })
+            } else {
+                setQuantityError({
+                    title: "Erro ao atualizar o carrinho",
+                    content: error instanceof Error
+                        ? error.message
+                        : "Não foi possível atualizar a quantidade.",
+                })
+            }
         } finally {
             setBusyProductId(null)
         }
@@ -115,6 +135,16 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
             >
                 Ver carrinho
             </button>
+            {quantityError && (
+                <Notification
+                    variant="error"
+                    position="top"
+                    title={quantityError.title}
+                    content={quantityError.content}
+                    buttonText="Fechar"
+                    onButtonClick={() => setQuantityError(null)}
+                />
+            )}
         </div>
     )
 }

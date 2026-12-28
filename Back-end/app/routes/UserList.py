@@ -62,6 +62,24 @@ def getShoppingList(user:dict = Depends(getCurrentUser)):
 
 @router.patch("/UpdateQuantity/{product_id}")
 def UpdateQuantity(product_id:int, body:QuantityUpdate, user:dict = Depends(getCurrentUser)):
+    stockQuantity = (
+        supabase.table("products")
+        .select("quantity")
+        .eq("id", product_id)
+        .execute()
+    )
+    if not stockQuantity.data:
+        raise HTTPException(status_code=404, detail="Produto não encontrado")
+
+    available_quantity = stockQuantity.data[0]["quantity"]
+    if body.quantity > available_quantity:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Existem apenas {available_quantity} unidades no estoque"
+        )
+
+
+
     result = (
         supabase.table("shopping_list")
         .update({"quantity": body.quantity})
