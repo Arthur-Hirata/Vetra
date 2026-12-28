@@ -1,7 +1,8 @@
-import { useState } from "react"
-import type { ProductForm } from "./BasicInfo"
-import { categories } from "../../../data/categories"
 import ConfimationModal from "../../../Components/ConfimationModal"
+import { postItem } from "../../../services/ProductsApi"
+import { categories } from "../../../data/categories"
+import type { ProductForm } from "./BasicInfo"
+import { useState } from "react"
 
 interface PublishProductProps{
     data : ProductForm
@@ -15,6 +16,33 @@ export default function PublishProduct({data, onFirstStep, onSecondStep}: Publis
     const category = categories.find(
         item => item.id === Number(data.category_id)
     )
+
+    async function publishProduct() {
+        try {
+            const payload = {
+                image: data.image_url,
+                title: data.title,
+                subTitle: data.shortDesc,
+                description: data.detail,
+                condition: data.condition,
+                price: Number(data.price),
+                category_id: Number(data.category_id),
+            }
+            await postItem(payload)
+            setIsConfirmationOpen(false)
+        }
+        catch (error) {
+            setIsConfirmationOpen(false)
+            const message = error instanceof Error
+                ? error.message
+                : "Erro ao publicar produto"
+                console.error(message)
+        }
+    }
+
+
+
+
     return (
         <div className="flex flex-col gap-6">
             <div>
@@ -124,7 +152,7 @@ export default function PublishProduct({data, onFirstStep, onSecondStep}: Publis
                     title="Confirmar publicação"
                     confirmText="Confirmar"
                     cancelText="Voltar"
-                    OnConfirm={() => setIsConfirmationOpen(false)}
+                    OnConfirm={publishProduct}
                     OnCancel={() => setIsConfirmationOpen(false)}
                 >
                     Tem certeza de que deseja publicar este produto?

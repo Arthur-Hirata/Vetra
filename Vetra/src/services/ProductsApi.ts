@@ -75,5 +75,31 @@ export async function  getAllProducts() {
     }
     return data
 }
-
+export async  function postItem(item: {
+    image:string
+    title:string
+    subTitle:string
+    description:string
+    condition:string
+    price:number
+    category_id : number
+}){
+    const response = await fetch(`${API_URL}/products/postItem`, {
+        method : 'POST',
+        credentials : "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(item)
+    })
+    const data = await response.json()
+    if (!response.ok){
+        console.log(data.detail)
+        throw new ApiError(
+            data.mensagem || data.message || "Erro ao anunciar item",
+            data
+        )
+    }
+    return data
+}
 

@@ -1,7 +1,21 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
+from postgrest.exceptions import APIError
 from app.database import supabase
+from app.routes.auth import getCurrentUser
+from pydantic import BaseModel
 router = APIRouter()
+
+class baseItem(BaseModel):
+    image:str
+    title:str
+    subTitle:str
+    description:str
+    condition :str
+    price:float
+    category_id : int
+
+
 
 CATEGORIES = {
     1: "Eletrônicos",
@@ -191,3 +205,35 @@ def getSection(section_id:int):
         for product in products
          
     ]
+@router.post("/postItem")
+def postItem(item:baseItem, user:dict = Depends(getCurrentUser),):
+    try: 
+        response = (
+            supabase.table("products")
+             .insert({
+                "title" : item.title,
+                "subtitle":item.subTitle,
+                "description": item.description,
+                "quantity": 1,
+                "price" : item.price,
+                "condition": item.condition,
+                "seller_id": user['sub'],
+                "category_id": item.category_id,
+                "image_url": item.image,
+                "status": "a venda"
+            })
+            .execute()
+        )
+        return {
+             "message" : "Produto anunciado com sucesso!"
+        }
+    except APIError as error:
+         raise HTTPException(
+              status_code=400,
+              detail=f"Erro ao salvar produto : {error.message}"
+         )
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Erro interno: {str(error)}",
+    )
