@@ -37,7 +37,6 @@ export default function ShoppingCartPopover({ onClose }: ShoppingCartPopoverProp
             await refreshLists()
             setQuantityError(null)
         } catch (error) {
-            console.error("Erro ao atualizar quantidade do carrinho:", error)
             if (error instanceof ApiError && error.status === 400) {
                 const unit = currentQuantity === 1 ? "unidade" : "unidades"
                 setQuantityError({
