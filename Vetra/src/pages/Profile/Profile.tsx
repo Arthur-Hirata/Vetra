@@ -79,7 +79,7 @@ export default function Profile(){
                         </a>
                     </nav>
                 </aside>
-                <main>
+                <main className="min-w-0 flex-1">
                     {section === "home" && profile && <ProfileHome profile={profile} />}
                     {section === "info"&& (
                          <Suspense fallback={<p>Carregando seção...</p>}>
